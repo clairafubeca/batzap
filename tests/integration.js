@@ -1,0 +1,111 @@
+const vm = require('vm'), fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
+const SITE = path.resolve(__dirname, '..'), EXT = process.env.EXT_DIR || path.resolve(__dirname, '../../lealzap');
+const KEY = 'k'.repeat(16), BASE = 'https://funilzap.test';
+process.env.ZF_KEY = KEY; process.env.UPSTASH_REDIS_REST_URL = 'https://redis.fake'; process.env.UPSTASH_REDIS_REST_TOKEN = 't';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log((c ? '  ✔ ' : '  ✘ ') + m); };
+
+/* ---------- Redis falso (só o que as APIs usam) ---------- */
+const db = new Map();
+function rcmd(c) { const [op, k, ...a] = c; const o = String(op).toUpperCase();
+  if (o === 'SET') { db.set(k, a[0]); return 'OK'; } if (o === 'GET') return db.has(k) ? db.get(k) : null;
+  if (o === 'EXISTS') return db.has(k) ? 1 : 0; if (o === 'EXPIRE') return 1;
+  if (o === 'LPUSH') { const l = db.get(k) || []; a.forEach((v) => l.unshift(v)); db.set(k, l); return l.length; }
+  if (o === 'RPUSH') { const l = db.get(k) || []; l.push(...a); db.set(k, l); return l.length; }
+  if (o === 'LTRIM') { const l = db.get(k) || []; let [s, e] = a.map(Number); const n = l.length; if (s < 0) s += n; if (e < 0) e += n; db.set(k, l.slice(s, e + 1)); return 'OK'; }
+  if (o === 'LRANGE') { const l = db.get(k) || []; return l.slice(Number(a[0]), Number(a[1]) + 1); }
+  if (o === 'LPOP') { const l = db.get(k) || []; const n = Number(a[0] || 1); const out = l.splice(0, n); db.set(k, l); return out.length ? out : null; }
+  throw new Error('comando não suportado: ' + o); }
+const realFetch = global.fetch;
+global.fetch = async (url, opt = {}) => { if (String(url).startsWith('https://redis.fake')) { const cmds = JSON.parse(opt.body); const res = cmds.map((c) => ({ result: rcmd(c) })); return { ok: true, json: async () => res }; } return realFetch(url, opt); };
+
+/* ---------- APIs reais ---------- */
+const H = { sync: require(SITE + '/api/sync.js'), state: require(SITE + '/api/state.js'), audio: require(SITE + '/api/audio.js'), cmd: require(SITE + '/api/cmd.js') };
+async function route(url, opt = {}) {
+  const u = new URL(url, BASE), name = u.pathname.replace('/api/', '');
+  const hdr = Object.fromEntries(Object.entries(opt.headers || {}).map(([k, v]) => [k.toLowerCase(), v]));
+  const req = { method: opt.method || 'GET', headers: hdr, query: Object.fromEntries(u.searchParams), body: opt.body ? JSON.parse(opt.body) : undefined };
+  const res = { code: 200, headers: {}, body: undefined, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.code = c; return this; }, json(o) { this.body = o; return this; }, send(b) { this.body = b; return this; }, end() { return this; } };
+  await H[name](req, res);
+  return { ok: res.code < 400, status: res.code, json: async () => (Buffer.isBuffer(res.body) ? {} : res.body || {}), blob: async () => new Blob([res.body], { type: res.headers['Content-Type'] }) };
+}
+
+/* ---------- Extensão: background real + mundo MAIN + mundo isolado ---------- */
+const isoListeners = []; let bgListener, alarmFn, tabsMsgs = 0;
+const bgCtx = vm.createContext({ console, setTimeout, clearTimeout, Promise, URL, JSON, String, fetch: (u, o) => route(u, o),
+  chrome: { action: { onClicked: { addListener() {} } }, runtime: { onInstalled: { addListener() {} }, onMessage: { addListener: (f) => (bgListener = f) } },
+    alarms: { create() {}, onAlarm: { addListener: (f) => (alarmFn = f) } }, tabs: { query: async () => [{ id: 1 }], sendMessage: async (id, m) => { tabsMsgs++; isoListeners.forEach((l) => l(m)); }, create() {}, reload() {} } } });
+vm.runInContext(fs.readFileSync(EXT + '/src/background.js', 'utf8'), bgCtx);
+const store = { zf_remote: { url: BASE, key: KEY, enabled: true, idleMs: 80, activeMs: 80 },
+  zf_funnels: [{ id: 'F1', name: 'Boas-vindas', color: '#0b6fe0', steps: [{}, {}] }, { id: 'F2', name: 'Preços', color: '#16a34a', steps: [{}] }],
+  zf_triggers: { enabled: true, delayMin: 0, delayMax: 0, cooldownMin: 720, maxPerDay: 100, ignoreGroups: true, oneShot: true, rules: [{ id: 'r1', any: true, funnelId: 'F1' }, { id: 'r2', keywords: 'preço', funnelId: 'F2' }] } };
+const chrome = { runtime: { getManifest: () => JSON.parse(fs.readFileSync(EXT + '/manifest.json')), onMessage: { addListener: (f) => isoListeners.push(f) },
+    sendMessage: (m) => new Promise((res) => bgListener(m, {}, res)) },
+  storage: { local: { get: async (k) => { const o = {}; (k === null ? Object.keys(store) : [].concat(k)).forEach((x) => { if (store[x] !== undefined) o[x] = JSON.parse(JSON.stringify(store[x])); }); return o; }, set: async (o) => Object.assign(store, JSON.parse(JSON.stringify(o))) } } };
+const listeners = []; const win = { addEventListener: (n, f) => n === 'message' && listeners.push(f), postMessage: (data) => setTimeout(() => listeners.forEach((f) => f({ source: win, data })), 0) }; win.window = win;
+const handlers = {}, started = [], sentToWA = [];
+const WPP = { isReady: true, on: (ev, fn) => (handlers[ev] = fn),
+  contact: { get: () => ({ pushname: 'Herculano' }), getPnLidEntry: async () => ({ phoneNumber: { id: '5553999991234' } }) },
+  chat: { downloadMedia: async () => new Blob([new Uint8Array(4000)], { type: 'audio/ogg; codecs=opus' }) } };
+class FakeBuf { constructor(d) { this.duration = d; this.d = new Float32Array(Math.floor(d * 48000)).map((_, i) => Math.sin(i / 40) * (i % 20000 < 12000 ? 0.8 : 0.1)); } getChannelData() { return this.d; } }
+class AC { async decodeAudioData() { return new FakeBuf(7.4); } close() {} }
+class OAC { constructor(c, len, rate) { this.len = len; this.destination = {}; } createBufferSource() { return { connect() {}, start() {} }; } async startRendering() { return { getChannelData: () => new Float32Array(this.len).fill(0.1) }; } }
+const ZF = { diag: {}, ctx: { ready: true, injected: true }, store: { uid: () => Math.random().toString(36).slice(2, 9) },
+  bridge: { call: async (op, p) => { sentToWA.push({ op, ...p }); return {}; } },
+  runner: { jobs: [], _cb: [], onChange(f) { this._cb.push(f); }, isBusy: () => false, validate: () => null, stop() {},
+    start(f, t) { started.push(f.name + ' -> ' + (t.phone || t.id)); const job = { id: 'j' + started.length, target: t, funnelName: f.name, state: 'running', status: 'enviando', done: 0, total: f.steps.length }; this.jobs.push(job); ZF.triggers.markEntered(t, f.id); this._cb.forEach((c) => c()); this.job = job; return job; },
+    finish() { const j = this.job; j.state = 'done'; j.done = j.total; this._cb.forEach((c) => c()); } } };
+const common = { console, clearTimeout, setInterval, clearInterval, Date, Math, JSON, Promise, Blob, Uint8Array, DataView, ArrayBuffer, Float32Array, btoa, atob, structuredClone, crypto: require('crypto').webcrypto };
+const main = vm.createContext(Object.assign({}, common, { window: win, WPP, setTimeout, AudioContext: AC, OfflineAudioContext: OAC })); win.AudioContext = AC; win.OfflineAudioContext = OAC; win.WPP = WPP;
+vm.runInContext(fs.readFileSync(EXT + '/src/bridge-msgs.js', 'utf8'), main);
+const iso = vm.createContext(Object.assign({}, common, { window: win, self: { ZF }, chrome, setTimeout: (fn, ms) => setTimeout(fn, ms === 4000 ? 40 : ms) }));
+ZF.runner.getMsg = null;
+vm.runInContext(fs.readFileSync(EXT + '/src/triggers.js', 'utf8'), iso);
+vm.runInContext(fs.readFileSync(EXT + '/src/remote.js', 'utf8'), iso);
+
+/* ---------- Painel real (jsdom) ---------- */
+const html = fs.readFileSync(SITE + '/public/index.html', 'utf8');
+const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: BASE + '/#k=' + KEY, beforeParse(w) {
+  w.fetch = (u, o) => route(u, o); w.URL.createObjectURL = (b) => { w.__blobSize = b.size; return 'blob:x'; }; w.matchMedia = () => ({ matches: false });
+  w.__played = []; w.Audio = class { constructor(u) { this.paused = true; this.currentTime = 0; this.duration = 7.4; this.l = {}; } addEventListener(n, f) { (this.l[n] = this.l[n] || []).push(f); } emit(n) { (this.l[n] || []).forEach((f) => f()); } pause() { this.paused = true; this.emit('pause'); } async play() { this.paused = false; w.__played.push(1); this.emit('play'); this.currentTime = 3.7; this.emit('timeupdate'); } };
+  w.navigator.clipboard = { writeText: async (t) => (w.__copied = t) }; w.addEventListener('error', (e) => console.log('  ERRO NA PÁGINA:', e.message)); } });
+const w = dom.window, $ = (s) => w.document.querySelector(s);
+const now = () => Math.floor(Date.now() / 1000) + 5;
+const wa = (type, body, id, chat = '1923490200@lid') => handlers['chat.new_message']({ id: { remote: { _serialized: chat }, fromMe: false, _serialized: 'false_' + chat + '_' + id }, type, body, t: now(), notifyName: 'Herculano', caption: '', duration: 7.4 });
+
+(async () => {
+  await sleep(1500);
+  console.log('\n1) Lead novo manda texto → aparece no painel');
+  await wa('chat', 'Olá! Posso ter mais informações sobre isso?', 'M1'); await sleep(3600);
+  ok([...w.document.querySelectorAll('[data-chat]')].length === 1, 'conversa aparece na lista do painel');
+  ok(started.length === 1 && /Boas-vindas/.test(started[0]), 'funil "Boas-vindas" disparou 1 vez: ' + started[0]);
+  ok($('.note') === null, 'sem aviso de extensão desatualizada nem de PC sem sinal');
+  console.log('\n2) Lead responde de novo (e por outro id) → funil NÃO reinicia');
+  await wa('chat', 'manda as fotos', 'M2'); await wa('chat', 'guarulhos', 'M3'); await wa('chat', 'oi de novo', 'M4', '5553999991234@c.us'); await sleep(600);
+  ok(started.length === 1, 'continua 1 disparo no total (' + started.length + ')');
+  await wa('chat', 'qual o preço?', 'M5'); await sleep(600);
+  ok(started.length === 2 && /Preços/.test(started[1]), 'palavra-chave "preço" dispara o OUTRO funil na 1ª vez');
+  await wa('chat', 'preço do plano B?', 'M6'); await sleep(600);
+  ok(started.length === 2, 'e não repete (' + started.length + ')');
+  console.log('\n3) Lead manda áudio → player no painel');
+  await wa('ptt', 'AAAAthumbbase64', 'A1'); await sleep(3600);
+  w.document.querySelector('[data-chat]').click(); await sleep(300);
+  const au = $('#thread .au'); ok(!!au && au.dataset.ok === '1', 'bolha de áudio com arquivo disponível');
+  ok(au && au.querySelectorAll('.wv i').length === 48 && au.querySelector('.tm').textContent === '0:07', 'onda com 48 barras e duração 0:07');
+  ok(w.__blobSize > 20000, 'arquivo baixado do servidor (' + w.__blobSize + ' bytes de WAV)');
+  au.querySelector('.pl').click(); await sleep(150);
+  ok(w.__played.length === 1 && au.querySelectorAll('.wv i.p').length > 0, 'play funciona e a barra de progresso anda (' + au.querySelectorAll('.wv i.p').length + ' barras)');
+  console.log('\n4) Número do lead');
+  ok($('#cname').textContent === 'Herculano' && $('#csub').textContent === '+55 53 99999-1234', 'cabeçalho: ' + $('#cname').textContent + ' · ' + $('#csub').textContent);
+  $('#cp').click(); await sleep(60); ok(w.__copied === '+55 53 99999-1234', 'botão copiar → ' + w.__copied);
+  console.log('\n5) Escrever pelo painel → chega no WhatsApp e confirma');
+  $('#msg').value = 'Claro! Já te mando.'; $('#msg').dispatchEvent(new w.Event('input')); $('#go').click(); await sleep(3800);
+  ok(sentToWA.some((s) => s.op === 'send' && s.text === 'Claro! Já te mando.' && s.chatId === '1923490200@lid'), 'extensão mandou o texto ao WhatsApp Web');
+  ok(/Enviado/.test($('#thread').textContent), 'painel mostra "Enviado" (confirmação voltou)');
+  console.log('\n6) Disparar funil pelo painel (⚡) e acompanhar');
+  $('#fz').click(); await sleep(50); w.document.querySelector('#box [data-f] > button.row').click(); w.document.querySelector('#box [data-go]').click(); await sleep(3800);
+  ok(/Funil/.test($('#thread').textContent) && /Enviando pelo PC|Enviado/.test($('#thread').textContent), 'funil via painel: ' + ($('#thread .ss:last-child') || { textContent: '?' }).textContent);
+  console.log('\n7) Despertador (aba escondida)');
+  const before = tabsMsgs; await alarmFn({ name: 'zf-tick' }); ok(tabsMsgs === before + 1, 'alarme cutuca a aba do WhatsApp Web');
+  console.log(`\n${pass} ok, ${fail} falha(s)`); process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error('ERRO NO TESTE', e); process.exit(2); });

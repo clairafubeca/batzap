@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141415" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FunilZap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<title>FunilZap</title>
+<style>
+:root{color-scheme:light dark;--bg:#fafafa;--card:#fff;--raise:#f4f4f5;--hair:rgba(23,23,23,.08);--t1:#171717;--t2:#525252;--t3:#737373;--acc:#0b6fe0;--on:#fff;--ok:#16a34a;--bad:#dc2626;--sh:0 1px 2px rgba(0,0,0,.05);
+--ease:cubic-bezier(.22,1,.36,1);--sans:"Geist",ui-sans-serif,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#141415;--card:#19191b;--raise:#232325;--hair:rgba(237,237,237,.08);--t1:#ededed;--t2:#a1a1a6;--t3:#85858b;--acc:#4d9bff;--on:#06121f;--ok:#4cc38a;--bad:#f0686c;--sh:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--t1);font:400 15px/22px var(--sans);-webkit-font-smoothing:antialiased}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* topo */
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--hair);padding:env(safe-area-inset-top) 20px 0}
+header.top .in{height:56px;display:flex;align-items:center;justify-content:space-between;max-width:640px;margin:0 auto}
+.logo{font-size:17px;line-height:1;font-weight:600}
+.pc{display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px;color:var(--t2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--t3);flex:none}.dot.on{background:var(--ok)}
+main{max-width:640px;margin:0 auto;padding:16px 20px calc(56px + env(safe-area-inset-bottom) + 24px)}
+.note{font-size:13px;line-height:20px;color:var(--t2);padding:0 0 16px}
+
+/* cartões e linhas */
+.card{background:var(--card);border:1px solid var(--hair);border-radius:16px;box-shadow:var(--sh);overflow:hidden;margin-bottom:16px}
+.row{display:flex;align-items:center;gap:12px;min-height:44px;padding:12px 16px;border-top:1px solid var(--hair);width:100%;text-align:left}
+.row:first-child{border-top:0}
+.row .t{flex:1;min-width:0}.row b{font-weight:500;display:block}
+.sub{font-size:13px;line-height:20px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:12px;line-height:16px;color:var(--t3);flex:none}
+.sw{position:relative;width:44px;height:26px;border-radius:13px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--hair);flex:none;transition:background-color .18s var(--ease)}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--t1);transition:transform .18s var(--ease),background-color .18s var(--ease)}
+.sw[aria-checked=true]{background:var(--acc)}.sw[aria-checked=true]::after{transform:translateX(18px);background:var(--on)}
+.btn{height:44px;padding:0 20px;border-radius:10px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color .15s var(--ease),transform .15s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--acc);color:var(--on)}.btn.sec{background:var(--raise);box-shadow:inset 0 0 0 1px var(--hair)}.btn.bad{color:var(--bad)}
+.btn.wide{width:100%}
+
+/* trabalho em andamento: a parte rica da tela */
+.job{display:block;padding:16px;border-top:1px solid var(--hair)}
+.job .hd{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px}
+.seg{display:flex;gap:2px;height:4px}.seg i{flex:1;border-radius:2px;background:var(--raise)}.seg i.d{background:var(--acc)}
+.job.err .seg i.d{background:var(--bad)}.job .st{margin-top:8px;font-size:12px;line-height:16px;color:var(--t2)}.job.err .st{color:var(--bad)}
+
+/* abas */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--hair);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{display:flex;max-width:640px;margin:0 auto}
+nav.tabs button{flex:1;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;line-height:16px;color:var(--t3);transition:color .15s var(--ease)}
+nav.tabs button[aria-selected=true]{color:var(--t1)}
+nav.tabs .n{font-family:var(--mono);color:var(--acc)}
+
+/* conversas */
+.av{width:40px;height:40px;border-radius:50%;background:var(--raise);box-shadow:inset 0 0 0 1px var(--hair);display:grid;place-items:center;font-weight:500;color:var(--t2);flex:none}
+.un{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--acc);color:var(--on);font:500 12px/20px var(--mono);text-align:center;margin-top:4px;display:block;margin-left:auto;width:fit-content}
+.row.chatrow{padding:12px 16px}.row.chatrow.new b{font-weight:600}.row.chatrow.new .sub{color:var(--t1)}
+.row.chatrow:active{background:var(--raise)}
+.empty{padding:48px 16px;text-align:center;color:var(--t2)}
+.ev .ic{width:32px;height:32px;border-radius:8px;background:var(--raise);display:grid;place-items:center;color:var(--t2);flex:none}
+.ev .sub.bad{color:var(--bad)}
+
+/* conversa aberta */
+#chat{position:fixed;left:0;right:0;top:0;height:100dvh;z-index:10;background:var(--bg);display:flex;flex-direction:column;opacity:0;transform:translateY(8px);pointer-events:none;visibility:hidden;transition:opacity .3s var(--ease),transform .3s var(--ease),visibility 0s .3s}
+#chat.on{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.ch{flex:none;display:flex;align-items:center;gap:12px;padding:env(safe-area-inset-top) 12px 0 4px;border-bottom:1px solid var(--hair);background:var(--bg)}
+.ch .bar{height:56px;display:flex;align-items:center;gap:8px;width:100%;max-width:640px;margin:0 auto}
+.ib{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--t2);flex:none;transition:background-color .15s var(--ease)}.ib:active{background:var(--raise)}
+.ch .t{min-width:0;flex:1}.ch b{font-weight:500;display:block;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ch .sub{font-size:12px;line-height:16px;font-family:var(--mono);color:var(--t3);user-select:text;-webkit-user-select:text}
+#thread{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 20px;display:flex;flex-direction:column;gap:4px}
+.tin{width:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:4px}
+[hidden]{display:none!important}
+.kl{display:block;font-size:12px;line-height:16px;color:var(--t3);margin-bottom:2px}
+.au{width:min(280px,82%);display:flex;flex-direction:row;align-items:center;gap:8px;padding:6px 12px 6px 6px;white-space:normal}
+.au .pl{width:44px;height:44px;display:grid;place-items:center;flex:none;color:var(--on)}
+.au .pl span{width:36px;height:36px;border-radius:50%;background:var(--acc);display:grid;place-items:center}
+.au .pl svg{fill:currentColor}.au .pl svg.ld{fill:none;animation:spin .8s linear infinite}
+.au .pl:disabled{opacity:.35}
+.au .wv{flex:1;min-width:0;height:32px;display:flex;align-items:center;gap:2px;cursor:pointer}
+.au .wv i{flex:1;min-width:2px;border-radius:2px;background:var(--t3);opacity:.45;transition:opacity .15s var(--ease),background-color .15s var(--ease)}
+.au .wv i.p{background:var(--acc);opacity:1}
+.au .tm{font:400 12px/16px var(--mono);color:var(--t2);flex:none;min-width:34px;text-align:right}
+@keyframes spin{to{transform:rotate(360deg)}}
+.b{max-width:82%;padding:8px 12px;border-radius:16px;word-break:break-word;white-space:pre-wrap;width:fit-content}
+.b time{display:block;font:400 11px/16px var(--mono);margin-top:2px;opacity:.7}
+.b.in{background:var(--card);box-shadow:inset 0 0 0 1px var(--hair);border-bottom-left-radius:4px;align-self:flex-start}
+.b.out{background:var(--acc);color:var(--on);border-bottom-right-radius:4px;align-self:flex-end}
+.fn{align-self:flex-end;display:flex;flex-direction:row!important;align-items:center;gap:8px;width:fit-content!important;padding:8px 12px;border-radius:10px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--hair);font-size:13px;line-height:20px;color:var(--t2)}
+.fn b{font-weight:500;color:var(--t1)}
+.ss{align-self:flex-end;font:400 11px/16px var(--mono);color:var(--t3);margin:0 4px 8px;width:fit-content!important}.ss.fail{color:var(--bad)}.ss.sent{color:var(--ok)}
+button.ss{text-align:right}
+#hint{flex:none;font-size:12px;line-height:16px;color:var(--t2);padding:8px 20px 0;max-width:680px;width:100%;margin:0 auto}
+.cmp{flex:none;display:flex;align-items:flex-end;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom) + 8px) 8px;border-top:1px solid var(--hair);background:var(--bg);width:100%;max-width:680px;margin:0 auto}
+#chat.kb .cmp{padding-bottom:8px}
+.cmp textarea{flex:1;min-width:0;resize:none;max-height:120px;min-height:44px;padding:11px 14px;border-radius:12px;border:1px solid var(--hair);background:var(--card);outline:0;line-height:22px}
+.cmp textarea:focus{border-color:var(--t3)}
+.cmp textarea::placeholder{color:var(--t3)}
+.snd{width:44px;height:44px;border-radius:12px;background:var(--acc);color:var(--on);display:grid;place-items:center;flex:none;transition:opacity .15s var(--ease),transform .15s var(--ease)}
+.snd:disabled{opacity:.35}.snd:not(:disabled):active{transform:scale(.97)}
+
+/* folha de funis */
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility 0s .3s}
+#sheet.on{opacity:1;visibility:visible;transition:opacity .3s var(--ease)}
+#sheet .box{background:var(--bg);width:100%;max-width:640px;margin:0 auto;max-height:80dvh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);transform:translateY(12px);transition:transform .3s var(--ease)}
+#sheet.on .box{transform:none}
+#sheet h2{margin:0;font-size:17px;line-height:24px;font-weight:600}
+#sheet .card{margin:16px 0 0}
+.fd{width:10px;height:10px;border-radius:50%;flex:none}
+.ask{display:flex;gap:8px;padding:0 16px 16px}.ask .btn{flex:1}
+
+/* acesso */
+#login{padding:64px 20px;max-width:420px;margin:0 auto}
+#login h1{font-size:28px;line-height:32px;font-weight:500;margin:0 0 8px}
+#login input{width:100%;height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--hair);background:var(--card);outline:0;margin:24px 0 12px;font-family:var(--mono)}
+#login input:focus{border-color:var(--t3)}
+
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 80px);transform:translate(-50%,8px);background:var(--t1);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;line-height:20px;opacity:0;pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease);z-index:30;max-width:calc(100% - 40px)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+<symbol id="i-act" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+<symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+</svg>
+
+<header class="top"><div class="in"><span class="logo">FunilZap</span><span class="pc"><span class="dot" id="dot"></span><span id="stt">Conectando</span></span></div></header>
+<main id="app"></main>
+<nav class="tabs" id="tabs" hidden><div class="in" role="tablist">
+  <button role="tab" data-tab="chats"><svg class="i"><use href="#i-chat"/></svg><span id="tl1">Conversas</span></button>
+  <button role="tab" data-tab="act"><svg class="i"><use href="#i-act"/></svg><span>Atividade</span></button>
+</div></nav>
+
+<section id="chat" aria-label="Conversa">
+  <div class="ch"><div class="bar">
+    <button class="ib" id="back" aria-label="Voltar"><svg class="i"><use href="#i-back"/></svg></button>
+    <div class="av" id="cav"></div>
+    <div class="t"><b id="cname"></b><span class="sub" id="csub"></span></div>
+    <button class="ib" id="cp" aria-label="Copiar número" hidden><svg class="i"><use href="#i-copy"/></svg></button>
+  </div></div>
+  <div id="thread" role="log" aria-live="polite"></div>
+  <div id="hint"></div>
+  <div class="cmp">
+    <button class="ib" id="fz" aria-label="Disparar funil"><svg class="i"><use href="#i-zap"/></svg></button>
+    <textarea id="msg" rows="1" placeholder="Mensagem" enterkeyhint="send" autocomplete="off"></textarea>
+    <button class="snd" id="go" aria-label="Enviar mensagem" disabled><svg class="i"><use href="#i-up"/></svg></button>
+  </div>
+</section>
+
+<div id="sheet"><div class="box" id="box"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = (n) => `<svg class="i"><use href="#i-${n}"/></svg>`;
+const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } };
+
+let KEY = localStorage.getItem('zfkey') || '';
+const hm = location.hash.match(/k=([^&]+)/);
+if (hm) { KEY = decodeURIComponent(hm[1]); localStorage.setItem('zfkey', KEY); history.replaceState(null, '', location.pathname); }
+let data = null, tab = 'chats', lastErr = '', openId = null, pick = null;
+const seen = jget('zfseen', {});   // chatId -> última vez que a conversa foi aberta
+const out = jget('zfout', {});     // chatId -> mensagens e funis enviados daqui
+
+const saveOut = () => { for (const k in out) out[k] = out[k].slice(-40); localStorage.setItem('zfout', JSON.stringify(out)); };
+const saveSeen = () => localStorage.setItem('zfseen', JSON.stringify(seen));
+
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'x-zf-key': KEY, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Erro ' + r.status);
+  return j;
+}
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
+const ago = (t) => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 60 ? 'agora' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' h' : Math.floor(s / 86400) + ' d'; };
+const hhmm = (t) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const digits = (s) => String(s || '').replace(/\D/g, '');
+function fmtPhone(d) {
+  d = digits(d);
+  if (!d) return '';
+  if (d.startsWith('55') && (d.length === 13 || d.length === 12)) { const l = d.slice(4); return `+55 ${d.slice(2, 4)} ${l.slice(0, l.length - 4)}-${l.slice(-4)}`; }
+  return '+' + d;
+}
+const label = (c) => c.name || fmtPhone(c.phone) || 'Número indisponível';
+const ini = (c) => { const ch = (c.name || '').trim()[0] || ''; return /\p{L}/u.test(ch) ? ch.toUpperCase() : '#'; };
+const KL = { image: 'Imagem', video: 'Vídeo', ptt: 'Áudio', audio: 'Áudio', document: 'Documento', sticker: 'Figurinha', location: 'Localização', vcard: 'Contato', multi_vcard: 'Contatos' };
+const AUD = ['ptt', 'audio'];
+const NEED = '2.7.0';
+const vOld = (v) => { const a = String(v || '0').split('.').map(Number), b = NEED.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== b[i]) return (a[i] || 0) < b[i]; } return false; };
+const fmtClock = (s) => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const online = () => { const s = data && data.state; return !!(s && data.now - s.seen < 120000); };
+
+function chats() {
+  const m = new Map();
+  for (const e of (data.events || []).filter((x) => x.k === 'msg').sort((a, b) => b.t - a.t)) { // do mais novo para o mais antigo
+    const c = m.get(e.chatId) || { chatId: e.chatId, name: e.name, phone: '', last: e, msgs: [], unread: 0 };
+    c.msgs.push(e); if (!c.name && e.name) c.name = e.name;
+    if (!c.phone && e.phone) c.phone = e.phone;
+    if (e.t > (seen[e.chatId] || 0)) c.unread++;
+    m.set(e.chatId, c);
+  }
+  for (const c of m.values()) if (!c.phone && /@c\.us$/.test(c.chatId)) c.phone = c.chatId.split('@')[0];
+  return [...m.values()].sort((a, b) => b.last.t - a.last.t);
+}
+
+/* ---------- topo e lista ---------- */
+function renderHead() {
+  const s = data && data.state, on = online();
+  $('#dot').className = 'dot' + (on ? ' on' : '');
+  $('#stt').innerHTML = !data ? esc(lastErr || 'Conectando') : on ? `PC online <span class="mono">· ${ago(s.seen)}</span>` : s ? 'PC sem sinal' : 'Sem extensão';
+}
+
+function render() {
+  if (!KEY) return renderLogin();
+  renderHead();
+  const s = data && data.state, list = data ? chats() : [], unread = list.reduce((a, c) => a + c.unread, 0);
+  document.title = (unread ? '(' + unread + ') ' : '') + 'FunilZap';
+  $('#tabs').hidden = false;
+  $('#tl1').innerHTML = 'Conversas' + (unread ? ` <span class="n">${unread}</span>` : '');
+  document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  const jobs = (s && s.jobs) || [];
+  let h = '';
+  const old = data && online() && s && vOld(s.v);
+  if (old) h += `<div class="note">A extensão no PC está na versão ${esc(s.v || 'antiga')}. Áudio e número real só funcionam na ${NEED}: atualize e recarregue o WhatsApp Web.</div>`;
+  if (data && !online()) h += `<div class="note">${s ? 'O PC está sem sinal há ' + ago(s.seen) + '. O Chrome pode estar fechado ou com a aba em segundo plano.' : 'Aguardando a extensão conectar.'}</div>`;
+  if (s) {
+    h += `<div class="card"><div class="row"><div class="t"><b>Gatilhos automáticos</b><div class="sub">${s.triggers ? 'Ligados, respondendo sozinho' : 'Desligados'}</div></div><button class="sw" id="sw" role="switch" aria-checked="${!!s.triggers}" aria-label="Gatilhos automáticos"></button></div>`;
+    for (const j of jobs) {
+      const tot = Math.max(1, j.total | 0), dn = Math.min(tot, j.done | 0);
+      const bar = tot <= 24 ? `<div class="seg">${Array.from({ length: tot }, (_, i) => `<i class="${i < dn ? 'd' : ''}"></i>`).join('')}</div>` : `<div class="seg"><i class="d" style="flex:${dn}"></i><i style="flex:${tot - dn}"></i></div>`;
+      h += `<div class="job ${j.state === 'error' ? 'err' : ''}"><div class="hd"><div style="min-width:0"><b style="font-weight:500">${esc(j.who)}</b><div class="sub">${esc(j.funnel)}</div></div><span class="meta mono">${dn}/${tot}</span></div>${bar}<div class="st">${esc(j.status)}</div></div>`;
+    }
+    if (jobs.some((j) => j.state === 'running')) h += `<div class="row"><button class="btn sec bad wide" id="stop">Parar todos os envios</button></div>`;
+    h += `</div>`;
+  }
+  if (!data) h += `<div class="empty">${esc(lastErr || 'Conectando')}</div>`;
+  else if (tab === 'chats') {
+    h += list.length ? `<div class="card">${list.map((c) => `<button class="row chatrow ${c.unread ? 'new' : ''}" data-chat="${esc(c.chatId)}"><div class="av">${esc(ini(c))}</div><div class="t"><b>${esc(label(c))}</b><div class="sub">${esc(c.last.body || (KL[c.last.kind] || 'Mídia') + (c.last.aud && c.last.aud.dur ? ' · ' + fmtClock(c.last.aud.dur) : ''))}</div></div><div><div class="meta mono">${ago(c.last.t)}</div>${c.unread ? `<span class="un">${c.unread}</span>` : ''}</div></button>`).join('')}</div>` : `<div class="empty">Nenhuma mensagem nas últimas 24 h</div>`;
+  } else {
+    const acts = (data.events || []).filter((x) => x.k !== 'msg' && x.k !== 'sent');
+    const ico = { trigger: 'zap', job: 'send', cmd: 'phone' };
+    h += acts.length ? `<div class="card">${acts.map((e) => `<div class="row ev"><span class="ic">${ic(ico[e.k] || 'dot')}</span><div class="t"><b>${esc(e.title)}</b><div class="sub ${e.bad ? 'bad' : ''}">${esc(e.detail || '')}</div></div><span class="meta mono">${ago(e.t)}</span></div>`).join('')}</div>` : `<div class="empty">Sem atividade ainda</div>`;
+  }
+  $('#app').innerHTML = h;
+  const sw = $('#sw'); if (sw) sw.onclick = () => send({ type: 'toggle', enabled: !s.triggers }, !s.triggers ? 'Ligando gatilhos' : 'Desligando gatilhos');
+  const st = $('#stop'); if (st) st.onclick = () => send({ type: 'stopall' }, 'Parando envios');
+  document.querySelectorAll('[data-chat]').forEach((r) => (r.onclick = () => openChat(r.dataset.chat)));
+}
+document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; scrollTo(0, 0); render(); }));
+
+function renderLogin() {
+  $('#tabs').hidden = true;
+  $('#app').innerHTML = `<div id="login"><h1>Chave de acesso</h1><div class="sub" style="white-space:normal">A mesma chave definida no servidor (ZF_KEY) e na extensão. O link “Copiar link do celular” da extensão já entra sozinho.</div><input id="k" placeholder="Chave" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn pri wide" id="ok">Entrar</button></div>`;
+  $('#ok').onclick = () => { KEY = $('#k').value.trim(); localStorage.setItem('zfkey', KEY); poll(); };
+}
+
+/* ---------- conversa ---------- */
+const STAT = { pending: 'Enviando', run: 'Enviando pelo PC', queue: 'Na fila do PC', sent: 'Enviado', fail: 'Não enviou · toque para repetir', exp: 'Expirou, o PC não respondeu' };
+function status(o) {
+  if (o.st === 'pending') return 'pending';
+  if (o.st === 'fail') return 'fail';
+  const ev = o.id && (data.events || []).find((e) => e.k === 'sent' && e.ref === o.id); // a extensão confirma com {k:'sent', ref:<id do comando>}
+  if (ev) return ev.bad ? 'fail' : ev.st === 'run' ? 'run' : 'sent'; // 'run': funil em andamento no PC, não expira
+  return Date.now() - o.t > 300000 ? 'exp' : 'queue';
+}
+function threadHTML(c) {
+  const items = [...c.msgs.slice(0, 30).map((m) => ({ t: m.t, in: m })), ...(out[c.chatId] || []).map((o) => ({ t: o.t, o }))].sort((a, b) => a.t - b.t);
+  if (!items.length) return '';
+  return items.map((x) => {
+    if (x.in) {
+      const m = x.in;
+      if (AUD.includes(m.kind)) return audioHTML(m);
+      const kl = KL[m.kind] ? `<span class="kl">${KL[m.kind]}</span>` : '';
+      return `<div class="b in">${kl}${esc(m.body || '')}<time>${hhmm(x.t)}</time></div>`;
+    }
+    const o = x.o, st = status(o);
+    const body = o.kind === 'funnel' ? `<div class="fn">${ic('zap')}<span>Funil <b>${esc(o.text)}</b></span></div>` : `<div class="b out">${esc(o.text)}<time>${hhmm(o.t)}</time></div>`;
+    const tag = st === 'fail' || st === 'exp' ? `<button class="ss fail" data-retry="${o.lid}">${STAT[st]}</button>` : `<span class="ss ${st}">${STAT[st]}</span>`;
+    return body + tag;
+  }).join('');
+}
+function fillHead(c) {
+  const ph = fmtPhone(c.phone);
+  $('#cname').textContent = label(c);
+  $('#csub').textContent = c.name ? ph || 'Número indisponível' : ph ? '' : 'O WhatsApp não revelou o número';
+  $('#cav').textContent = ini(c);
+  $('#cp').hidden = !ph;
+}
+function renderThread(force) {
+  const c = chats().find((x) => x.chatId === openId) || { chatId: openId, name: openName, phone: openPhone, msgs: [] };
+  if (c.phone) openPhone = c.phone;
+  fillHead(c);
+  const th = $('#thread'), near = th.scrollHeight - th.scrollTop - th.clientHeight < 80;
+  const html = threadHTML(c) || `<div class="empty">Nenhuma mensagem ainda</div>`;
+  if (html !== lastThread) { // só redesenha se mudou: mantém o áudio tocando e o texto selecionável
+    lastThread = html;
+    th.innerHTML = `<div class="tin">${html}</div>`;
+    if (force || near) th.scrollTop = th.scrollHeight;
+    paintPlayer(); prefetchAudio();
+  }
+  $('#hint').textContent = online() ? '' : 'PC sem sinal: a mensagem espera na fila por até 5 min';
+  seen[openId] = Date.now(); saveSeen();
+}
+let openName = '', openPhone = '', lastThread = '';
+
+/* ---------- áudio: player com onda, duração e progresso ---------- */
+function audioHTML(m) {
+  const a = m.aud || {}, id = a.id || '', dur = a.dur || 0;
+  if (!id) { // sem arquivo: mostra o motivo em vez de um player morto
+    const why = !m.aud ? 'Áudio recebido antes da atualização da extensão' : a.err && a.err !== 1 ? 'Não consegui baixar: ' + a.err : 'Áudio indisponível';
+    return `<div class="b in"><span class="kl">Áudio${dur ? ' · ' + fmtClock(dur) : ''}</span>${esc(why)}<time>${hhmm(m.t)}</time></div>`;
+  }
+  const seed = [...id].reduce((s, ch) => s + ch.charCodeAt(0), 0);
+  const peaks = a.peaks && a.peaks.length ? a.peaks : Array.from({ length: 40 }, (_, i) => 25 + Math.abs(Math.sin(i * 1.7 + seed)) * 60);
+  const bars = peaks.map((p) => `<i style="height:${Math.max(12, p)}%"></i>`).join('');
+  const key = id;
+  return `<div class="b in au" data-aid="${esc(key)}" data-ok="${id ? 1 : 0}" data-dur="${dur}"><button class="pl" ${id ? '' : 'disabled'} aria-label="${id ? 'Tocar áudio' : 'Áudio indisponível'}"><span><svg class="i"><use href="#i-play"/></svg></span></button><div class="wv" role="slider" aria-label="Progresso do áudio">${bars}</div><span class="tm">${fmtClock(dur)}</span></div>`;
+}
+const blobs = new Map(), inflight = new Map(), failed = new Set();
+let P = null; // áudio em reprodução: { aid, audio, loading }
+function loadAudio(aid) {
+  if (blobs.has(aid)) return Promise.resolve(blobs.get(aid));
+  if (inflight.has(aid)) return inflight.get(aid);
+  const p = fetch('/api/audio?id=' + encodeURIComponent(aid), { headers: { 'x-zf-key': KEY } })
+    .then(async (r) => {
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Erro ' + r.status); }
+      const u = URL.createObjectURL(await r.blob()); blobs.set(aid, u); return u;
+    })
+    .catch((e) => { failed.add(aid); throw e; })
+    .finally(() => inflight.delete(aid));
+  inflight.set(aid, p);
+  return p;
+}
+function prefetchAudio() { // baixa os últimos áudios ao abrir a conversa: o toque no play fica instantâneo
+  [...document.querySelectorAll('#thread .au[data-ok="1"]')].slice(-3).forEach((el) => {
+    const id = el.dataset.aid;
+    if (!blobs.has(id) && !failed.has(id) && (+el.dataset.dur || 0) <= 120) loadAudio(id).catch(() => {});
+  });
+}
+function paintPlayer() {
+  document.querySelectorAll('#thread .au').forEach((el) => {
+    const on = !!(P && P.aid === el.dataset.aid), a = on ? P.audio : null, dur = +el.dataset.dur || 0;
+    const playing = !!(a && !a.paused), total = (a && isFinite(a.duration) && a.duration) || dur;
+    const p = a && total ? a.currentTime / total : 0;
+    const btn = el.querySelector('.pl');
+    btn.firstChild.innerHTML = on && P.loading ? '<svg class="i ld"><use href="#i-loader"/></svg>' : `<svg class="i"><use href="#i-${playing ? 'pause' : 'play'}"/></svg>`;
+    btn.setAttribute('aria-label', playing ? 'Pausar áudio' : 'Tocar áudio');
+    const bars = el.querySelectorAll('.wv i'), n = p > 0 ? Math.max(1, Math.round(p * bars.length)) : 0;
+    bars.forEach((b, i) => b.classList.toggle('p', i < n));
+    el.querySelector('.tm').textContent = fmtClock(a && a.currentTime > 0 && !a.ended ? a.currentTime : dur);
+  });
+}
+function stopAudio() { if (P && P.audio) { try { P.audio.pause(); } catch (_) {} } P = null; paintPlayer(); }
+function startAudio(A, url) {
+  const a = new Audio(url);
+  A.audio = a; A.loading = false;
+  a.addEventListener('timeupdate', paintPlayer); a.addEventListener('play', paintPlayer); a.addEventListener('pause', paintPlayer);
+  a.addEventListener('ended', () => { if (P === A) stopAudio(); });
+  a.addEventListener('error', () => { if (P === A) { stopAudio(); toast('Não consegui tocar este áudio'); } });
+  return a.play();
+}
+function toggleAudio(aid) {
+  if (P && P.aid === aid && P.audio) { P.audio.paused ? P.audio.play().catch(() => {}) : P.audio.pause(); return; }
+  if (P && P.audio) P.audio.pause();
+  const A = (P = { aid, audio: null, loading: false }), url = blobs.get(aid);
+  if (url) { paintPlayer(); startAudio(A, url).catch(() => { if (P === A) stopAudio(); toast('Toque de novo para ouvir'); }); return; }
+  A.loading = true; paintPlayer();
+  loadAudio(aid)
+    .then((u) => P === A && startAudio(A, u).catch(() => { if (P === A) stopAudio(); toast('Áudio pronto: toque de novo para ouvir'); }))
+    .catch((e) => { if (P === A) stopAudio(); toast(e.message); });
+}
+function openChat(id, fromPop) {
+  const c = chats().find((x) => x.chatId === id); if (!c) return;
+  openId = id; openName = c.name || ''; openPhone = c.phone || ''; lastThread = '';
+  fillHead(c);
+  $('#msg').value = ''; grow(); $('#go').disabled = true;
+  $('#chat').classList.add('on'); fit();
+  if (!fromPop) history.pushState({ chat: 1 }, '');
+  renderThread(true);
+}
+function closeChat(fromPop) {
+  if (!openId) return;
+  openId = null; lastThread = ''; stopAudio(); $('#chat').classList.remove('on'); $('#msg').blur(); closeSheet();
+  if (!fromPop && history.state && history.state.chat) history.back();
+  render();
+}
+window.addEventListener('popstate', () => { if (openId) closeChat(true); });
+$('#back').onclick = () => closeChat();
+
+function grow() { const m = $('#msg'); m.style.height = 'auto'; m.style.height = Math.min(120, m.scrollHeight) + 'px'; }
+$('#msg').addEventListener('input', () => { grow(); $('#go').disabled = !$('#msg').value.trim(); });
+$('#msg').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !matchMedia('(pointer:coarse)').matches) { e.preventDefault(); sendText(); } });
+$('#go').onclick = sendText;
+$('#go').addEventListener('pointerdown', (e) => e.preventDefault()); // mantém o teclado aberto ao enviar
+
+const vv = window.visualViewport;
+function fit() {
+  const el = $('#chat'); if (!vv) return;
+  el.style.height = vv.height + 'px'; el.style.top = vv.offsetTop + 'px';
+  el.classList.toggle('kb', vv.height < innerHeight - 120);
+  if (openId) { const th = $('#thread'); th.scrollTop = th.scrollHeight; }
+}
+if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+
+async function post(o) {
+  const body = o.kind === 'funnel' ? { type: 'run', funnelId: o.fid, chatId: o.chatId, name: o.cname, phone: o.phone } : { type: 'send', chatId: o.chatId, name: o.cname, phone: o.phone, text: o.text };
+  o.st = 'pending'; o.t = Date.now(); renderThread(true);
+  try { const r = await api('/api/cmd', body); o.id = r.id; o.st = 'queue'; setTimeout(poll, 1500); }
+  catch (e) { o.st = 'fail'; toast('Falhou: ' + e.message); }
+  saveOut(); renderThread(true);
+}
+function queue(partial) {
+  const o = { lid: Math.random().toString(36).slice(2, 9), chatId: openId, cname: openName, phone: openPhone, ...partial };
+  (out[openId] = out[openId] || []).push(o); post(o);
+}
+function sendText() {
+  const m = $('#msg'), text = m.value.trim(); if (!text || !openId) return;
+  m.value = ''; grow(); $('#go').disabled = true;
+  queue({ kind: 'text', text });
+}
+$('#thread').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-retry]');
+  if (b) { const o = (out[openId] || []).find((x) => x.lid === b.dataset.retry); if (o) post(o); return; }
+  const au = e.target.closest('.au');
+  if (!au || au.dataset.ok !== '1') return;
+  const wv = e.target.closest('.wv');
+  if (wv && P && P.aid === au.dataset.aid && P.audio) { // toque na onda: pula para aquele ponto
+    const r = wv.getBoundingClientRect(), total = (isFinite(P.audio.duration) && P.audio.duration) || +au.dataset.dur;
+    P.audio.currentTime = total * Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); paintPlayer(); return;
+  }
+  toggleAudio(au.dataset.aid);
+});
+$('#cp').onclick = async () => {
+  const t = fmtPhone(openPhone); if (!t) return;
+  try { await navigator.clipboard.writeText(t); } catch (_) { const ta = document.createElement('textarea'); ta.value = t; document.body.append(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} ta.remove(); }
+  toast('Número copiado: ' + t);
+};
+
+/* ---------- funis ---------- */
+function openSheet() {
+  const fs = (data.state && data.state.funnels) || [];
+  pick = null; drawSheet(fs); $('#sheet').classList.add('on');
+}
+function drawSheet(fs) {
+  const name = esc(label({ name: openName, phone: openPhone }));
+  $('#box').innerHTML = `<h2>Disparar funil</h2><div class="sub">para ${name}</div><div class="card">${fs.length ? fs.map((f) => `<div data-f="${esc(f.id)}">${pick === f.id ? '' : '<button class="row" style="border-top:1px solid var(--hair)">'}${pick === f.id ? `<div class="row" style="border-top:1px solid var(--hair)">` : ''}<span class="fd" style="background:${esc(f.color)}"></span><div class="t"><b>${esc(f.name)}</b><div class="sub mono">${f.steps} etapa${f.steps == 1 ? '' : 's'}</div></div>${pick === f.id ? '</div>' : '</button>'}${pick === f.id ? `<div class="ask"><button class="btn pri" data-go>Enviar</button><button class="btn sec" data-no>Cancelar</button></div>` : ''}</div>`).join('') : '<div class="empty">Nenhum funil encontrado</div>'}</div>`;
+  document.querySelectorAll('#box [data-f] > button.row').forEach((r) => (r.onclick = () => { pick = r.parentNode.dataset.f; drawSheet(fs); }));
+  const go = $('#box [data-go]'), no = $('#box [data-no]');
+  if (no) no.onclick = () => { pick = null; drawSheet(fs); };
+  if (go) go.onclick = () => { const f = fs.find((x) => x.id === pick); closeSheet(); queue({ kind: 'funnel', fid: f.id, text: f.name }); };
+}
+function closeSheet() { $('#sheet').classList.remove('on'); pick = null; }
+$('#sheet').onclick = (e) => e.target.id === 'sheet' && closeSheet();
+$('#fz').onclick = openSheet;
+
+/* ---------- comandos e atualização ---------- */
+async function send(cmd, msg) {
+  try { await api('/api/cmd', cmd); toast(msg); setTimeout(poll, 1500); } catch (e) { toast('Falhou: ' + e.message); }
+}
+async function poll() {
+  if (!KEY) return render();
+  try { data = await api('/api/state'); lastErr = ''; } catch (e) { lastErr = e.message; if (/inválida/.test(e.message)) { localStorage.removeItem('zfkey'); KEY = ''; } }
+  if (openId) { renderHead(); if (data) renderThread(); } else render();
+}
+let timer; const loop = () => { clearInterval(timer); if (!document.hidden) { poll(); timer = setInterval(poll, 3000); } };
+document.addEventListener('visibilitychange', loop); loop();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
