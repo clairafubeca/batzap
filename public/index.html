@@ -488,7 +488,7 @@ const hy = (p, body) => api('/api/hyppe?p=' + p, body);
 let hyProd = null;
 function localPhone(d) { d = digits(d); if (d.startsWith('55') && d.length >= 12) d = d.slice(2); return d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}` : d; }
 function openOrder() {
-  const f = jget('zfhy', {}), tm = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const f = jget('zfhy', { pid: '279', of: 4015 }), tm = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   const inp = (id, lb, v, cls = '', a = '') => `<label class="${cls}">${lb}<input id="${id}" value="${esc(v || '')}" ${a}></label>`;
   $('#box').innerHTML = `<h2>Agendar pedido COD</h2><div class="sub">Hyppe · ${esc(label({ name: openName, phone: openPhone }))}</div><div class="fm">
 ${inp('h-nome', 'Nome', openName, 'w', 'autocomplete="off"')}${inp('h-wa', 'WhatsApp', localPhone(openPhone), 'w', 'inputmode="tel"')}
@@ -500,20 +500,20 @@ ${inp('h-pid', 'ID do produto', f.pid, '', 'inputmode="numeric"')}<label>&nbsp;<
 <label class="w">Oferta<select id="h-of" disabled><option>Busque o produto</option></select></label>
 <button class="btn pri wide w" id="h-go" disabled>Agendar pedido</button></div>`;
   hyProd = null;
-  $('#h-busca').onclick = loadProduct;
+  $('#h-busca').onclick = () => loadProduct();
   $('#h-go').onclick = createOrder;
   ['h-cep', 'h-end', 'h-cid', 'h-uf'].forEach((id) => $('#' + id).addEventListener('change', fillCep));
   $('#sheet').classList.add('on');
   autoFill();
-  if (f.pid) loadProduct();
+  if (f.pid) loadProduct(f.of);
 }
-async function loadProduct() {
+async function loadProduct(want) {
   const pid = +digits($('#h-pid').value), sel = $('#h-of'); if (!pid) return toast('Informe o ID do produto');
   sel.disabled = true; $('#h-go').disabled = true; sel.innerHTML = '<option>Buscando…</option>';
   try {
     hyProd = await hy('checkout/produto', { produto_id: pid });
-    const of = hyProd.ofertas || [];
-    sel.innerHTML = of.length ? of.map((o, i) => `<option value="${i}">${esc(o.nome || o.descricao || (o.quantidade || 1) + ' un.')} · R$ ${Number(o.valor_venda || 0).toFixed(2).replace('.', ',')}</option>`).join('') : '<option>Produto sem ofertas</option>';
+    const of = hyProd.ofertas = (hyProd.ofertas || []).filter((o) => o.status !== 'INATIVO' && o.flag_disponivel !== 'N');
+    sel.innerHTML = of.length ? of.map((o, i) => `<option value="${i}" ${o.id === want ? 'selected' : ''}>${esc(o.titulo || (o.quantidade || 1) + ' un.')} · R$ ${Number(o.valor_venda || 0).toFixed(2).replace('.', ',')}</option>`).join('') : '<option>Produto sem ofertas</option>';
     sel.disabled = !of.length; $('#h-go').disabled = !of.length;
   } catch (e) { sel.innerHTML = '<option>Não encontrado</option>'; toast(e.message); }
 }
@@ -567,7 +567,7 @@ async function createOrder() {
   if (![v('h-nome'), v('h-wa'), cep, v('h-end'), v('h-num'), cid, uf, v('h-data')].every(Boolean)) return toast('Preencha todos os campos');
   const o = hyProd.ofertas[+$('#h-of').value], cidade = `${cid} - ${uf}`;
   const produtos = [{ produto_id: hyProd.produto_id, nome: hyProd.nome, oferta: { id: o.id, quantidade: o.quantidade || 1, valor_venda: o.valor_venda, percentual_comissao: o.percentual_comissao } }];
-  localStorage.setItem('zfhy', JSON.stringify({ cid, uf, pid: v('h-pid') }));
+  localStorage.setItem('zfhy', JSON.stringify({ cid, uf, pid: v('h-pid'), of: o.id }));
   go.disabled = true;
   try {
     go.textContent = 'Validando CEP…'; await hy('checkout/verificar-cep', { cep, tipo: 'COD' });
