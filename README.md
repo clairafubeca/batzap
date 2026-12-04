@@ -36,6 +36,7 @@ Sem o passo 2, a mensagem fica como "Na fila do PC" no celular e vira "Expirou" 
 
 ## Pedido COD na Hyppe
 Na conversa, o botão de caixa abre **Agendar pedido**: busca o produto pelo ID, valida CEP, cidade/bairro e estoque e cria o pedido COD (`origem_integracao: FunilZap`). Cidade, UF e ID do produto ficam lembrados no aparelho.
+- Ao abrir, lê as mensagens do lead e preenche rua, número, bairro, cidade/UF e CEP. Sem CEP, procura pelo endereço no ViaCEP (gratuito); com CEP, completa o endereço. Confira antes de agendar.
 - Variável na Vercel: `HYPPE_TOKEN` = api_token da Hyppe. O token fica só no servidor; o celular chama `/api/hyppe?p=<rota>` com `x-zf-key`.
 
 ## Áudios recebidos

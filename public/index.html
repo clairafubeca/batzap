@@ -502,7 +502,9 @@ ${inp('h-pid', 'ID do produto', f.pid, '', 'inputmode="numeric"')}<label>&nbsp;<
   hyProd = null;
   $('#h-busca').onclick = loadProduct;
   $('#h-go').onclick = createOrder;
+  ['h-cep', 'h-end', 'h-cid', 'h-uf'].forEach((id) => $('#' + id).addEventListener('change', fillCep));
   $('#sheet').classList.add('on');
+  autoFill();
   if (f.pid) loadProduct();
 }
 async function loadProduct() {
@@ -514,6 +516,49 @@ async function loadProduct() {
     sel.innerHTML = of.length ? of.map((o, i) => `<option value="${i}">${esc(o.nome || o.descricao || (o.quantidade || 1) + ' un.')} · R$ ${Number(o.valor_venda || 0).toFixed(2).replace('.', ',')}</option>`).join('') : '<option>Produto sem ofertas</option>';
     sel.disabled = !of.length; $('#h-go').disabled = !of.length;
   } catch (e) { sel.innerHTML = '<option>Não encontrado</option>'; toast(e.message); }
+}
+// Lê o endereço que o lead mandou na conversa (texto livre). Devolve só o que achou.
+const UFS = 'AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO';
+function parseAddr(t) {
+  const a = {}, m = (re) => t.match(re);
+  let x = m(/\b(\d{5})-?(\d{3})\b/); if (x) a.cep = x[1] + '-' + x[2];
+  x = m(/\b((?:rua|r\.|avenida|av\.?|travessa|tv\.?|alameda|al\.|estrada|rodovia|pra[çc]a|vila|beco|largo)\s+[^,\n\d]{2,60}?)\s*(?:,|\n|\bn[º°o.]?\s*|-\s*)\s*(?:n[º°o.]?\s*)?(\d{1,6})\b/i);
+  if (x) { a.end = x[1].trim(); a.num = x[2]; }
+  x = m(/\bbairro\s*:?\s*([^,\n\d]{2,40})/i); if (x) a.bai = x[1].trim();
+  x = m(new RegExp(String.raw`([A-Za-zÀ-ú' ]{3,40}?)\s*(?:-|/|,)\s*(${UFS})\b`, 'i')); if (x) { a.cid = x[1].trim(); a.uf = x[2].toUpperCase(); }
+  return a;
+}
+const noAcc = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+async function viacep(path) { const r = await fetch('https://viacep.com.br/ws/' + path + '/json/'); if (!r.ok) throw new Error('ViaCEP ' + r.status); return r.json(); }
+async function cepFromAddr(end, cid, uf, bai) { // rua + cidade + UF -> CEP
+  const st = end.replace(/^(r\.|av\.?|tv\.?|al\.)\s*/i, '').replace(/^(rua|avenida|travessa|alameda)\s+/i, '');
+  if (st.length < 3) return null;
+  const l = await viacep(uf + '/' + encodeURIComponent(cid) + '/' + encodeURIComponent(st));
+  if (!Array.isArray(l) || !l.length) return null;
+  // shortcut: ruas longas têm vários CEPs por faixa de número; escolhe pelo bairro ou o 1º. Upgrade: ler a faixa em "complemento".
+  return l.find((e) => bai && noAcc(e.bairro) === noAcc(bai)) || l[0];
+}
+async function autoFill() {
+  const c = chats().find((x) => x.chatId === openId); if (!c) return;
+  const a = parseAddr(c.msgs.filter((m) => m.body).sort((p, q) => p.t - q.t).map((m) => m.body).join('\n'));
+  const set = (id, v) => { if (v && !$('#' + id).value) $('#' + id).value = v; };
+  if (a.cid) { $('#h-cid').value = a.cid; $('#h-uf').value = a.uf; }
+  set('h-end', a.end); set('h-num', a.num); set('h-bai', a.bai); set('h-cep', a.cep);
+  await fillCep();
+}
+async function fillCep() { // com CEP: completa rua/bairro/cidade. Sem CEP: procura pelo endereço.
+  const v = (id) => $('#' + id).value.trim(), put = (id, x) => { if (x && !v(id)) $('#' + id).value = x; };
+  try {
+    if (digits(v('h-cep')).length === 8) {
+      const e = await viacep(digits(v('h-cep'))); if (e.erro) return toast('CEP não encontrado');
+      put('h-end', e.logradouro); put('h-bai', e.bairro);
+      $('#h-cid').value = e.localidade.toUpperCase(); $('#h-uf').value = e.uf;
+    } else if (v('h-end') && v('h-cid') && v('h-uf')) {
+      const e = await cepFromAddr(v('h-end'), v('h-cid'), v('h-uf'), v('h-bai'));
+      if (!e) return toast('Não achei o CEP desse endereço');
+      $('#h-cep').value = e.cep; put('h-bai', e.bairro); toast('CEP encontrado: ' + e.cep + ' · confira');
+    }
+  } catch (_) { toast('Busca de CEP indisponível'); }
 }
 const brDate = (iso) => iso.split('-').reverse().join('/'); // 2026-03-30 -> 30/03/2026
 async function createOrder() {
