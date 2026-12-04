@@ -34,6 +34,10 @@ A extensão recebe esse comando em `commands` na resposta de `/api/sync` (junto 
 
 Sem o passo 2, a mensagem fica como "Na fila do PC" no celular e vira "Expirou" depois de 5 min. Com ele, vira "Enviado" ou "Não enviou". O mesmo vale para os funis disparados dentro da conversa.
 
+## Pedido COD na Hyppe
+Na conversa, o botão de caixa abre **Agendar pedido**: busca o produto pelo ID, valida CEP, cidade/bairro e estoque e cria o pedido COD (`origem_integracao: FunilZap`). Cidade, UF e ID do produto ficam lembrados no aparelho.
+- Variável na Vercel: `HYPPE_TOKEN` = api_token da Hyppe. O token fica só no servidor; o celular chama `/api/hyppe?p=<rota>` com `x-zf-key`.
+
 ## Áudios recebidos
 A extensão baixa o áudio do WhatsApp Web, converte para WAV e envia em pedaços para `POST /api/audio`. O celular baixa o arquivo com `GET /api/audio?id=...` (cabeçalho `x-zf-key`) e toca no player da conversa. Os arquivos ficam 24 h no Redis. Áudios com mais de 3 minutos não são enviados.
 

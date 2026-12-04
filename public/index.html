@@ -125,6 +125,9 @@ button.ss{text-align:right}
 #login h1{font-size:28px;line-height:32px;font-weight:500;margin:0 0 8px}
 #login input{width:100%;height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--hair);background:var(--card);outline:0;margin:24px 0 12px;font-family:var(--mono)}
 #login input:focus{border-color:var(--t3)}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.fm label{display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:16px;color:var(--t2)}.fm .w{grid-column:1/-1}
+.fm input,.fm select{height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--hair);background:var(--card);outline:0;font:inherit;color:inherit;width:100%}.fm input:focus,.fm select:focus{border-color:var(--t3)}
+.fm .btn{margin-top:8px}
 
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 80px);transform:translate(-50%,8px);background:var(--t1);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;line-height:20px;opacity:0;pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease);z-index:30;max-width:calc(100% - 40px)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -144,6 +147,7 @@ button.ss{text-align:right}
 <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></symbol>
 <symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
 </svg>
 
@@ -160,6 +164,7 @@ button.ss{text-align:right}
     <div class="av" id="cav"></div>
     <div class="t"><b id="cname"></b><span class="sub" id="csub"></span></div>
     <button class="ib" id="cp" aria-label="Copiar número" hidden><svg class="i"><use href="#i-copy"/></svg></button>
+    <button class="ib" id="hy" aria-label="Agendar pedido"><svg class="i"><use href="#i-box"/></svg></button>
   </div></div>
   <div id="thread" role="log" aria-live="polite"></div>
   <div id="hint"></div>
@@ -477,6 +482,62 @@ function drawSheet(fs) {
 function closeSheet() { $('#sheet').classList.remove('on'); pick = null; }
 $('#sheet').onclick = (e) => e.target.id === 'sheet' && closeSheet();
 $('#fz').onclick = openSheet;
+
+/* ---------- pedido COD na Hyppe ---------- */
+const hy = (p, body) => api('/api/hyppe?p=' + p, body);
+let hyProd = null;
+function localPhone(d) { d = digits(d); if (d.startsWith('55') && d.length >= 12) d = d.slice(2); return d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}` : d; }
+function openOrder() {
+  const f = jget('zfhy', {}), tm = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const inp = (id, lb, v, cls = '', a = '') => `<label class="${cls}">${lb}<input id="${id}" value="${esc(v || '')}" ${a}></label>`;
+  $('#box').innerHTML = `<h2>Agendar pedido COD</h2><div class="sub">Hyppe · ${esc(label({ name: openName, phone: openPhone }))}</div><div class="fm">
+${inp('h-nome', 'Nome', openName, 'w', 'autocomplete="off"')}${inp('h-wa', 'WhatsApp', localPhone(openPhone), 'w', 'inputmode="tel"')}
+${inp('h-cep', 'CEP', '', '', 'inputmode="numeric"')}${inp('h-num', 'Número', '')}
+${inp('h-end', 'Endereço', '', 'w')}${inp('h-bai', 'Bairro', '', 'w')}
+${inp('h-cid', 'Cidade', f.cid)}${inp('h-uf', 'UF', f.uf, '', 'maxlength="2"')}
+${inp('h-data', 'Data de entrega', tm, 'w', 'type="date"')}
+${inp('h-pid', 'ID do produto', f.pid, '', 'inputmode="numeric"')}<label>&nbsp;<button class="btn sec" id="h-busca">Buscar produto</button></label>
+<label class="w">Oferta<select id="h-of" disabled><option>Busque o produto</option></select></label>
+<button class="btn pri wide w" id="h-go" disabled>Agendar pedido</button></div>`;
+  hyProd = null;
+  $('#h-busca').onclick = loadProduct;
+  $('#h-go').onclick = createOrder;
+  $('#sheet').classList.add('on');
+  if (f.pid) loadProduct();
+}
+async function loadProduct() {
+  const pid = +digits($('#h-pid').value), sel = $('#h-of'); if (!pid) return toast('Informe o ID do produto');
+  sel.disabled = true; $('#h-go').disabled = true; sel.innerHTML = '<option>Buscando…</option>';
+  try {
+    hyProd = await hy('checkout/produto', { produto_id: pid });
+    const of = hyProd.ofertas || [];
+    sel.innerHTML = of.length ? of.map((o, i) => `<option value="${i}">${esc(o.nome || o.descricao || (o.quantidade || 1) + ' un.')} · R$ ${Number(o.valor_venda || 0).toFixed(2).replace('.', ',')}</option>`).join('') : '<option>Produto sem ofertas</option>';
+    sel.disabled = !of.length; $('#h-go').disabled = !of.length;
+  } catch (e) { sel.innerHTML = '<option>Não encontrado</option>'; toast(e.message); }
+}
+const brDate = (iso) => iso.split('-').reverse().join('/'); // 2026-03-30 -> 30/03/2026
+async function createOrder() {
+  const v = (id) => $('#' + id).value.trim(), go = $('#h-go');
+  const cid = v('h-cid').toUpperCase(), uf = v('h-uf').toUpperCase(), cep = v('h-cep');
+  if (![v('h-nome'), v('h-wa'), cep, v('h-end'), v('h-num'), cid, uf, v('h-data')].every(Boolean)) return toast('Preencha todos os campos');
+  const o = hyProd.ofertas[+$('#h-of').value], cidade = `${cid} - ${uf}`;
+  const produtos = [{ produto_id: hyProd.produto_id, nome: hyProd.nome, oferta: { id: o.id, quantidade: o.quantidade || 1, valor_venda: o.valor_venda, percentual_comissao: o.percentual_comissao } }];
+  localStorage.setItem('zfhy', JSON.stringify({ cid, uf, pid: v('h-pid') }));
+  go.disabled = true;
+  try {
+    go.textContent = 'Validando CEP…'; await hy('checkout/verificar-cep', { cep, tipo: 'COD' });
+    go.textContent = 'Validando cidade…'; const c = await hy('checkout/cidade', { cidade, bairro: v('h-bai').toUpperCase() || undefined });
+    go.textContent = 'Conferindo estoque…'; await hy('checkout/estoque/cod', { endereco: { cidade_id: c.cidade_id }, produtos });
+    go.textContent = 'Agendando…';
+    const r = await hy('checkout/pedidos/cod', {
+      origem_integracao: 'FunilZap', cliente: { nome: v('h-nome'), whatsapp: v('h-wa') },
+      endereco: { cep, endereco: v('h-end'), numero: v('h-num'), cidade_id: c.cidade_id, bairro_id: c.bairro_id || undefined, nome_cidade: cidade, nome_uf: uf },
+      data_agendamento: brDate(v('h-data')), produtos,
+    });
+    closeSheet(); toast(`Pedido ${r.pedido_id} agendado para ${brDate(v('h-data'))}`);
+  } catch (e) { toast(e.message); go.textContent = 'Tentar de novo'; go.disabled = false; }
+}
+$('#hy').onclick = openOrder;
 
 /* ---------- comandos e atualização ---------- */
 async function send(cmd, msg) {
