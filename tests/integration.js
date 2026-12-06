@@ -1,5 +1,5 @@
 const vm = require('vm'), fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
-const SITE = path.resolve(__dirname, '..'), EXT = process.env.EXT_DIR || path.resolve(__dirname, '../../lealzap');
+const SITE = path.resolve(__dirname, '..'), EXT = process.env.EXT_DIR || path.resolve(__dirname, '../../batfunil');
 const KEY = 'k'.repeat(16), BASE = 'https://funilzap.test';
 process.env.ZF_KEY = KEY; process.env.UPSTASH_REDIS_REST_URL = 'https://redis.fake'; process.env.UPSTASH_REDIS_REST_TOKEN = 't';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -14,6 +14,9 @@ function rcmd(c) { const [op, k, ...a] = c; const o = String(op).toUpperCase();
   if (o === 'RPUSH') { const l = db.get(k) || []; l.push(...a); db.set(k, l); return l.length; }
   if (o === 'LTRIM') { const l = db.get(k) || []; let [s, e] = a.map(Number); const n = l.length; if (s < 0) s += n; if (e < 0) e += n; db.set(k, l.slice(s, e + 1)); return 'OK'; }
   if (o === 'LRANGE') { const l = db.get(k) || []; return l.slice(Number(a[0]), Number(a[1]) + 1); }
+  if (o === 'HSET') { const h = db.get(k) || {}; for (let i = 0; i < a.length; i += 2) h[a[i]] = a[i + 1]; db.set(k, h); return 1; }
+  if (o === 'HDEL') { const h = db.get(k) || {}; a.forEach((f) => delete h[f]); db.set(k, h); return 1; }
+  if (o === 'HKEYS') return Object.keys(db.get(k) || {});
   if (o === 'LPOP') { const l = db.get(k) || []; const n = Number(a[0] || 1); const out = l.splice(0, n); db.set(k, l); return out.length ? out : null; }
   throw new Error('comando não suportado: ' + o); }
 const realFetch = global.fetch;
@@ -45,14 +48,14 @@ const chrome = { runtime: { getManifest: () => JSON.parse(fs.readFileSync(EXT + 
 const listeners = []; const win = { addEventListener: (n, f) => n === 'message' && listeners.push(f), postMessage: (data) => setTimeout(() => listeners.forEach((f) => f({ source: win, data })), 0) }; win.window = win;
 const handlers = {}, started = [], sentToWA = [];
 const WPP = { isReady: true, on: (ev, fn) => (handlers[ev] = fn),
-  contact: { get: () => ({ pushname: 'Herculano' }), getPnLidEntry: async () => ({ phoneNumber: { id: '5553999991234' } }) },
+  contact: { get: () => ({ pushname: 'Herculano' }), getPnLidEntry: async (r) => ({ phoneNumber: { id: /5511/.test(String(r)) ? '5511988887777' : '5553999991234' } }) },
   chat: { downloadMedia: async () => new Blob([new Uint8Array(4000)], { type: 'audio/ogg; codecs=opus' }) } };
 class FakeBuf { constructor(d) { this.duration = d; this.d = new Float32Array(Math.floor(d * 48000)).map((_, i) => Math.sin(i / 40) * (i % 20000 < 12000 ? 0.8 : 0.1)); } getChannelData() { return this.d; } }
 class AC { async decodeAudioData() { return new FakeBuf(7.4); } close() {} }
 class OAC { constructor(c, len, rate) { this.len = len; this.destination = {}; } createBufferSource() { return { connect() {}, start() {} }; } async startRendering() { return { getChannelData: () => new Float32Array(this.len).fill(0.1) }; } }
 const ZF = { diag: {}, ctx: { ready: true, injected: true }, store: { uid: () => Math.random().toString(36).slice(2, 9) },
   bridge: { call: async (op, p) => { sentToWA.push({ op, ...p }); return {}; } },
-  runner: { jobs: [], _cb: [], onChange(f) { this._cb.push(f); }, isBusy: () => false, validate: () => null, stop() {},
+  runner: { jobs: [], _cb: [], onChange(f) { this._cb.push(f); }, isBusy: () => false, validate: () => null, stop() {}, fill: (t, x) => t.replace('{nome}', x.given),
     start(f, t) { started.push(f.name + ' -> ' + (t.phone || t.id)); const job = { id: 'j' + started.length, target: t, funnelName: f.name, state: 'running', status: 'enviando', done: 0, total: f.steps.length }; this.jobs.push(job); ZF.triggers.markEntered(t, f.id); this._cb.forEach((c) => c()); this.job = job; return job; },
     finish() { const j = this.job; j.state = 'done'; j.done = j.total; this._cb.forEach((c) => c()); } } };
 const common = { console, clearTimeout, setInterval, clearInterval, Date, Math, JSON, Promise, Blob, Uint8Array, DataView, ArrayBuffer, Float32Array, btoa, atob, structuredClone, crypto: require('crypto').webcrypto };
@@ -84,9 +87,26 @@ const wa = (type, body, id, chat = '1923490200@lid') => handlers['chat.new_messa
   await wa('chat', 'manda as fotos', 'M2'); await wa('chat', 'guarulhos', 'M3'); await wa('chat', 'oi de novo', 'M4', '5553999991234@c.us'); await sleep(600);
   ok(started.length === 1, 'continua 1 disparo no total (' + started.length + ')');
   await wa('chat', 'qual o preço?', 'M5'); await sleep(600);
-  ok(started.length === 2 && /Preços/.test(started[1]), 'palavra-chave "preço" dispara o OUTRO funil na 1ª vez');
-  await wa('chat', 'preço do plano B?', 'M6'); await sleep(600);
-  ok(started.length === 2, 'e não repete (' + started.length + ')');
+  ok(started.length === 1, 'quem já entrou NÃO recebe outro funil por palavra-chave (' + started.length + ')');
+  ok(!sentToWA.some((s) => /instante/.test(s.text || '')), 'nem a resposta rápida de preço');
+  console.log('\n2b) Etiqueta automática pós-funil, visível e removível no painel');
+  ZF.runner.finish(); await sleep(3600); w.document.querySelector('[data-chat]').click(); await sleep(300);
+  const chip = () => [...w.document.querySelectorAll('#ctags [data-tag]')].find((b) => b.dataset.tag === 'Recebeu funil');
+  ok(!!chip(), 'etiqueta "Recebeu funil" aparece no chat');
+  chip().click(); chip().click(); await sleep(1500);
+  ok(!chip() && !Object.keys(db.get('zf:tags') || {}).length, 'removida no painel e no servidor');
+  await wa('chat', 'oi, ainda tem?', 'M6'); await sleep(600);
+  ok(started.length === 2, 'sem etiqueta: o lead pode receber o funil de novo (' + started.length + ')');
+  $('#tadd').click(); $('#tin').value = 'Comprou'; $('#tin').dispatchEvent(new w.Event('blur')); await sleep(1500);
+  ok(Object.keys(db.get('zf:tags') || {}).some((f) => f.endsWith('|Comprou')), 'etiqueta manual "Comprou" gravada');
+  ZF.runner.finish(); await sleep(400); await wa('chat', 'preço?', 'M7'); await sleep(600);
+  ok(started.length === 2, 'lead etiquetado não recebe funil automático (' + started.length + ')');
+  $('#back').click(); await sleep(100);
+  console.log('\n2c) Lead novo pergunta "preço?" → resposta imediata + funil');
+  await wa('chat', 'preço?', 'P1', '5511988887777@c.us'); await sleep(100);
+  ok(sentToWA.some((s) => s.chatId === '5511988887777@c.us' && /instante/.test(s.text) && /Herculano/.test(s.text)), 'resposta rápida na hora: ' + (sentToWA.find((s) => /instante/.test(s.text || '')) || {}).text);
+  await sleep(600);
+  ok(/Preços -> 5511988887777/.test(started[2] || ''), 'e o funil de preços em seguida: ' + started[2]);
   console.log('\n3) Lead manda áudio → player no painel');
   await wa('ptt', 'AAAAthumbbase64', 'A1'); await sleep(3600);
   w.document.querySelector('[data-chat]').click(); await sleep(300);

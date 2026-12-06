@@ -5,8 +5,8 @@ const { redis, guard, parse } = require('./_lib');
 module.exports = async (req, res) => {
   if (!guard(req, res)) return;
   try {
-    const [state, events] = await redis([['GET', 'zf:state'], ['LRANGE', 'zf:events', 0, 119], ['SET', 'zf:phone', '1', 'EX', 25]]);
-    res.status(200).json({ now: Date.now(), state: parse(state), events: (events || []).map(parse).filter(Boolean) });
+    const [state, events, , tags] = await redis([['GET', 'zf:state'], ['LRANGE', 'zf:events', 0, 119], ['SET', 'zf:phone', '1', 'EX', 25], ['HKEYS', 'zf:tags']]);
+    res.status(200).json({ now: Date.now(), state: parse(state), events: (events || []).map(parse).filter(Boolean), tags: tags || [] });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }

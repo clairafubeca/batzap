@@ -1,4 +1,4 @@
-# FunilZap Celular (Vercel + Upstash)
+# BatZap Celular (Vercel + Upstash)
 
 Painel para o celular: vê as mensagens que chegam, o que os gatilhos fizeram, liga/desliga os gatilhos e dispara seus funis.
 

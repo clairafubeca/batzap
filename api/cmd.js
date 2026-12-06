@@ -1,6 +1,6 @@
 // Chamado pelo CELULAR: enfileira um comando para a extensão.
-// Tipos: run (dispara funil), send (mensagem digitada), toggle (gatilhos), stopall.
-const { redis, guard } = require('./_lib');
+// Tipos: run (dispara funil), send (mensagem digitada), toggle (gatilhos), stopall; tag (etiqueta: grava direto, sem passar pelo PC).
+const { redis, guard, TAG_RE } = require('./_lib');
 const crypto = require('crypto');
 
 const str = (v, n) => String(v == null ? '' : v).slice(0, n);
@@ -11,6 +11,15 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' });
   try {
     const b = req.body && typeof req.body === 'object' ? req.body : {};
+    if (b.type === 'tag') {
+      const add = [].concat(b.add || []), del = [].concat(b.del || []);
+      if (![...add, ...del].length || ![...add, ...del].every((f) => TAG_RE.test(f))) return res.status(400).json({ error: 'Etiqueta inválida' });
+      const ops = [];
+      if (add.length) ops.push(['HSET', 'zf:tags', ...add.flatMap((f) => [f, String(Date.now())])]);
+      if (del.length) ops.push(['HDEL', 'zf:tags', ...del]);
+      await redis(ops);
+      return res.status(200).json({ ok: true });
+    }
     const cmd = { id: crypto.randomBytes(6).toString('hex'), t: Date.now(), type: str(b.type, 12) };
     if (cmd.type === 'run') {
       cmd.funnelId = str(b.funnelId, 40);

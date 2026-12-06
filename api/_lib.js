@@ -43,6 +43,9 @@ function guard(req, res) {
   return true;
 }
 
+// Etiqueta de lead: campo "chatId|telefone|etiqueta" no hash zf:tags (valor = quando foi posta).
+const TAG_RE = /^[\w.+\-]{3,50}@(c\.us|lid)\|\d{0,20}\|[^|]{1,30}$/;
+
 const parse = (s) => {
   try {
     return JSON.parse(s);
@@ -51,4 +54,4 @@ const parse = (s) => {
   }
 };
 
-module.exports = { redis, guard, parse };
+module.exports = { redis, guard, parse, TAG_RE };

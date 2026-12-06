@@ -7,13 +7,13 @@
 <meta name="theme-color" content="#141415" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="FunilZap">
+<meta name="apple-mobile-web-app-title" content="BatZap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
-<title>FunilZap</title>
+<title>BatZap</title>
 <style>
 :root{color-scheme:light dark;--bg:#fafafa;--card:#fff;--raise:#f4f4f5;--hair:rgba(23,23,23,.08);--t1:#171717;--t2:#525252;--t3:#737373;--acc:#0b6fe0;--on:#fff;--ok:#16a34a;--bad:#dc2626;--sh:0 1px 2px rgba(0,0,0,.05);
 --ease:cubic-bezier(.22,1,.36,1);--sans:"Geist",ui-sans-serif,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -29,7 +29,8 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 /* topo */
 header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--hair);padding:env(safe-area-inset-top) 20px 0}
 header.top .in{height:56px;display:flex;align-items:center;justify-content:space-between;max-width:640px;margin:0 auto}
-.logo{font-size:17px;line-height:1;font-weight:600}
+.logo{display:flex;align-items:center;gap:8px;font-size:17px;line-height:1;font-weight:600}
+.logo svg{width:30px;height:15px;fill:var(--acc);flex:none}
 .pc{display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px;color:var(--t2)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--t3);flex:none}.dot.on{background:var(--ok)}
 main{max-width:640px;margin:0 auto;padding:16px 20px calc(56px + env(safe-area-inset-bottom) + 24px)}
@@ -129,6 +130,12 @@ button.ss{text-align:right}
 .fm input,.fm select{height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--hair);background:var(--card);outline:0;font:inherit;color:inherit;width:100%}.fm input:focus,.fm select:focus{border-color:var(--t3)}
 .fm .btn{margin-top:8px}
 
+/* etiquetas */
+.tags{flex:none;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:8px 16px;border-bottom:1px solid var(--hair);width:100%;max-width:640px;margin:0 auto}
+.tag{position:relative;flex:none;height:32px;padding:0 12px;border-radius:16px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--hair);font-size:13px;line-height:32px;white-space:nowrap;transition:color .15s var(--ease)}
+.tag::after{content:"";position:absolute;inset:-6px 0}.tag.rm{color:var(--bad)}.tag.add{background:none;color:var(--t2)}
+.tags input{flex:none;width:160px;height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--t3);background:var(--card);outline:0;font-size:13px}
+.lt{display:inline-block;height:20px;padding:0 8px;margin:4px 4px 0 0;border-radius:10px;background:var(--raise);font-size:11px;line-height:20px;color:var(--t2)}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 80px);transform:translate(-50%,8px);background:var(--t1);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;line-height:20px;opacity:0;pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease);z-index:30;max-width:calc(100% - 40px)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
@@ -136,6 +143,7 @@ button.ss{text-align:right}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-bat" viewBox="0 6 24 12"><path d="M11.89 17.46C11.81 17.08 11.44 16.30 11.01 15.65C10.67 15.14 9.92 14.36 9.48 14.07C8.37 13.34 7.08 13.14 5.73 13.49C5.19 13.62 5.22 13.63 5.13 13.36C5.08 13.22 4.96 12.94 4.86 12.71C4.21 11.33 3.24 10.47 1.93 10.12C1.45 9.99 0.43 9.88 0.16 9.93C-0.05 9.97 -0.04 9.92 0.20 9.62C0.74 8.92 1.62 8.19 2.63 7.58C3.53 7.05 4.78 6.52 5.40 6.41C5.53 6.38 5.55 6.39 5.55 6.48C5.55 6.68 5.78 7.07 6.07 7.38C6.77 8.12 7.98 8.71 9.23 8.89C9.51 8.93 9.81 8.96 9.90 8.96L10.07 8.96L10.07 8.73C10.07 8.44 10.18 7.85 10.31 7.46L10.42 7.15L10.50 7.41C10.62 7.76 10.91 8.32 11.07 8.51L11.20 8.67L11.44 8.58C11.75 8.46 12.29 8.46 12.63 8.58C12.87 8.67 12.89 8.67 12.96 8.59C13.06 8.49 13.28 7.98 13.41 7.58C13.47 7.40 13.53 7.23 13.56 7.21C13.63 7.12 13.93 8.34 13.93 8.75L13.93 8.95L14.32 8.93C16.15 8.85 17.47 8.17 18.52 6.78C18.72 6.52 18.82 6.42 18.89 6.42C18.95 6.42 19.19 6.48 19.41 6.54C20.51 6.86 22.01 7.84 23.15 8.97C23.55 9.37 24.00 9.91 24.00 10.00C24.00 10.02 23.90 10.02 23.78 10.00C23.39 9.93 22.56 9.95 22.20 10.03C21.72 10.13 21.07 10.45 20.66 10.79C20.07 11.26 19.62 11.85 19.01 12.95C18.82 13.28 18.67 13.56 18.66 13.57C18.65 13.57 18.44 13.52 18.18 13.46C17.55 13.29 16.67 13.25 16.09 13.36C15.11 13.56 14.12 14.18 13.37 15.04C12.83 15.68 12.25 16.69 12.02 17.38C11.98 17.51 11.94 17.62 11.93 17.62C11.92 17.62 11.90 17.55 11.89 17.46Z"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
 <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
@@ -151,7 +159,7 @@ button.ss{text-align:right}
 <symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
 </svg>
 
-<header class="top"><div class="in"><span class="logo">FunilZap</span><span class="pc"><span class="dot" id="dot"></span><span id="stt">Conectando</span></span></div></header>
+<header class="top"><div class="in"><span class="logo"><svg aria-hidden="true"><use href="#i-bat"/></svg>BatZap</span><span class="pc"><span class="dot" id="dot"></span><span id="stt">Conectando</span></span></div></header>
 <main id="app"></main>
 <nav class="tabs" id="tabs" hidden><div class="in" role="tablist">
   <button role="tab" data-tab="chats"><svg class="i"><use href="#i-chat"/></svg><span id="tl1">Conversas</span></button>
@@ -166,6 +174,7 @@ button.ss{text-align:right}
     <button class="ib" id="cp" aria-label="Copiar número" hidden><svg class="i"><use href="#i-copy"/></svg></button>
     <button class="ib" id="hy" aria-label="Agendar pedido"><svg class="i"><use href="#i-box"/></svg></button>
   </div></div>
+  <div class="tags" id="ctags" aria-label="Etiquetas"></div>
   <div id="thread" role="log" aria-live="polite"></div>
   <div id="hint"></div>
   <div class="cmp">
@@ -215,7 +224,7 @@ const label = (c) => c.name || fmtPhone(c.phone) || 'Número indisponível';
 const ini = (c) => { const ch = (c.name || '').trim()[0] || ''; return /\p{L}/u.test(ch) ? ch.toUpperCase() : '#'; };
 const KL = { image: 'Imagem', video: 'Vídeo', ptt: 'Áudio', audio: 'Áudio', document: 'Documento', sticker: 'Figurinha', location: 'Localização', vcard: 'Contato', multi_vcard: 'Contatos' };
 const AUD = ['ptt', 'audio'];
-const NEED = '2.8.0';
+const NEED = '2.9.0';
 const vOld = (v) => { const a = String(v || '0').split('.').map(Number), b = NEED.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== b[i]) return (a[i] || 0) < b[i]; } return false; };
 const fmtClock = (s) => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const online = () => { const s = data && data.state; return !!(s && data.now - s.seen < 120000); };
@@ -244,7 +253,7 @@ function render() {
   if (!KEY) return renderLogin();
   renderHead();
   const s = data && data.state, list = data ? chats() : [], unread = list.reduce((a, c) => a + c.unread, 0);
-  document.title = (unread ? '(' + unread + ') ' : '') + 'FunilZap';
+  document.title = (unread ? '(' + unread + ') ' : '') + 'BatZap';
   $('#tabs').hidden = false;
   $('#tl1').innerHTML = 'Conversas' + (unread ? ` <span class="n">${unread}</span>` : '');
   document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab));
@@ -265,7 +274,7 @@ function render() {
   }
   if (!data) h += `<div class="empty">${esc(lastErr || 'Conectando')}</div>`;
   else if (tab === 'chats') {
-    h += list.length ? `<div class="card">${list.map((c) => `<button class="row chatrow ${c.unread ? 'new' : ''}" data-chat="${esc(c.chatId)}"><div class="av">${esc(ini(c))}</div><div class="t"><b>${esc(label(c))}</b><div class="sub">${esc(c.last.body || (KL[c.last.kind] || 'Mídia') + (c.last.aud && c.last.aud.dur ? ' · ' + fmtClock(c.last.aud.dur) : ''))}</div></div><div><div class="meta mono">${ago(c.last.t)}</div>${c.unread ? `<span class="un">${c.unread}</span>` : ''}</div></button>`).join('')}</div>` : `<div class="empty">Nenhuma mensagem nas últimas 24 h</div>`;
+    h += list.length ? `<div class="card">${list.map((c) => `<button class="row chatrow ${c.unread ? 'new' : ''}" data-chat="${esc(c.chatId)}"><div class="av">${esc(ini(c))}</div><div class="t"><b>${esc(label(c))}</b><div class="sub">${esc(c.last.body || (KL[c.last.kind] || 'Mídia') + (c.last.aud && c.last.aud.dur ? ' · ' + fmtClock(c.last.aud.dur) : ''))}</div>${[...tagsOf(c).keys()].map((t) => `<span class="lt">${esc(t)}</span>`).join('')}</div><div><div class="meta mono">${ago(c.last.t)}</div>${c.unread ? `<span class="un">${c.unread}</span>` : ''}</div></button>`).join('')}</div>` : `<div class="empty">Nenhuma mensagem nas últimas 24 h</div>`;
   } else {
     const acts = (data.events || []).filter((x) => x.k !== 'msg' && x.k !== 'sent');
     const ico = { trigger: 'zap', job: 'send', cmd: 'phone' };
@@ -328,6 +337,7 @@ function renderThread(force) {
     if (force || near) th.scrollTop = th.scrollHeight;
     paintPlayer(); prefetchAudio();
   }
+  renderTags();
   $('#hint').textContent = online() ? '' : 'PC sem sinal: a mensagem espera na fila por até 5 min';
   seen[openId] = Date.now(); saveSeen();
 }
@@ -401,7 +411,7 @@ function toggleAudio(aid) {
 }
 function openChat(id, fromPop) {
   const c = chats().find((x) => x.chatId === id); if (!c) return;
-  openId = id; openName = c.name || ''; openPhone = c.phone || ''; lastThread = '';
+  openId = id; openName = c.name || ''; openPhone = c.phone || ''; lastThread = ''; rmTag = null;
   fillHead(c);
   $('#msg').value = ''; grow(); $('#go').disabled = true;
   $('#chat').classList.add('on'); fit();
@@ -465,6 +475,43 @@ $('#cp').onclick = async () => {
   try { await navigator.clipboard.writeText(t); } catch (_) { const ta = document.createElement('textarea'); ta.value = t; document.body.append(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} ta.remove(); }
   toast('Número copiado: ' + t);
 };
+
+/* ---------- etiquetas: "chatId|telefone|etiqueta" no servidor. Lead etiquetado não recebe funil automático. ---------- */
+let rmTag = null, lastTags = '';
+function tagsOf(c) { // nome -> campos no servidor (o mesmo lead pode ter vindo por @lid e por @c.us)
+  const p = digits(c.phone), m = new Map();
+  for (const f of (data && data.tags) || []) { const [id, q, t] = f.split('|'); if (id === c.chatId || (p && q === p)) m.set(t, (m.get(t) || []).concat(f)); }
+  return m;
+}
+function renderTags() {
+  const el = $('#ctags'); if (document.activeElement && document.activeElement.id === 'tin') return;
+  const html = [...tagsOf({ chatId: openId, phone: openPhone }).keys()].map((t) => `<button class="tag${rmTag === t ? ' rm' : ''}" data-tag="${esc(t)}">${rmTag === t ? 'Remover ' + esc(t) + '?' : esc(t)}</button>`).join('') + `<button class="tag add" id="tadd">+ Etiqueta</button>`;
+  if (html !== lastTags) { lastTags = html; el.innerHTML = html; }
+}
+function tagCmd(x) { api('/api/cmd', Object.assign({ type: 'tag' }, x)).then(() => setTimeout(poll, 800), (e) => toast('Falhou: ' + e.message)); }
+function addTag(t) {
+  t = t.replace(/\|/g, '').trim().slice(0, 30); lastTags = '';
+  if (!t || !/@(c\.us|lid)$/.test(openId)) return renderTags();
+  const f = [openId, digits(openPhone), t].join('|');
+  if (!data.tags.includes(f)) data.tags.push(f);
+  renderTags(); tagCmd({ add: f });
+}
+$('#ctags').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tag]');
+  if (b) {
+    const t = b.dataset.tag;
+    if (rmTag !== t) { rmTag = t; renderTags(); clearTimeout(addTag.t); addTag.t = setTimeout(() => { rmTag = null; renderTags(); }, 4000); return; }
+    const del = tagsOf({ chatId: openId, phone: openPhone }).get(t) || [];
+    data.tags = data.tags.filter((f) => !del.includes(f)); rmTag = null; renderTags();
+    return del.length && tagCmd({ del });
+  }
+  if (!e.target.closest('#tadd')) return;
+  const sug = [...new Set(['Recebeu funil', ...((data && data.tags) || []).map((f) => f.split('|')[2])])];
+  e.target.closest('#tadd').outerHTML = `<input id="tin" list="tsug" maxlength="30" placeholder="Nova etiqueta" enterkeyhint="done" autocomplete="off"><datalist id="tsug">${sug.map((s) => `<option value="${esc(s)}">`).join('')}</datalist>`;
+  const i = $('#tin'); i.focus();
+  i.addEventListener('keydown', (k) => { if (k.key === 'Enter') { k.preventDefault(); i.blur(); } if (k.key === 'Escape') { i.value = ''; i.blur(); } });
+  i.addEventListener('blur', () => addTag(i.value));
+});
 
 /* ---------- funis ---------- */
 function openSheet() {
