@@ -136,6 +136,19 @@ button.ss{text-align:right}
 .tag::after{content:"";position:absolute;inset:-6px 0}.tag.rm{color:var(--bad)}.tag.add{background:none;color:var(--t2)}
 .tags input{flex:none;width:160px;height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--t3);background:var(--card);outline:0;font-size:13px}
 .lt{display:inline-block;height:20px;padding:0 8px;margin:4px 4px 0 0;border-radius:10px;background:var(--raise);font-size:11px;line-height:20px;color:var(--t2)}
+/* vendas */
+.per{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--raise);margin-bottom:16px}
+.per button{flex:1;height:32px;border-radius:8px;font-size:13px;line-height:20px;color:var(--t2);transition:background-color .15s var(--ease),color .15s var(--ease)}
+.per button[aria-pressed=true]{background:var(--card);color:var(--t1);box-shadow:inset 0 0 0 1px var(--hair)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px}
+.kpi .card{margin:0;padding:16px 20px}
+.kpi .lb{font-size:13px;line-height:20px;color:var(--t2)}
+.kpi .fig{font:500 28px/36px var(--mono);font-variant-numeric:tabular-nums;margin:4px 0 2px;white-space:nowrap}
+.kpi .fig.acc{color:var(--acc)}.kpi .sub{white-space:normal}
+.val{text-align:right;flex:none}.val b{font:500 14px/20px var(--mono);font-variant-numeric:tabular-nums}
+.st-done{color:var(--ok)}.st-lost{color:var(--bad)}
+.addid{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--hair)}
+.addid input{flex:1;min-width:0;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--hair);background:var(--card);outline:0;font-family:var(--mono)}.addid input:focus{border-color:var(--t3)}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 80px);transform:translate(-50%,8px);background:var(--t1);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;line-height:20px;opacity:0;pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease);z-index:30;max-width:calc(100% - 40px)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
@@ -144,6 +157,7 @@ button.ss{text-align:right}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-bat" viewBox="0 6 24 12"><path d="M11.89 17.46C11.81 17.08 11.44 16.30 11.01 15.65C10.67 15.14 9.92 14.36 9.48 14.07C8.37 13.34 7.08 13.14 5.73 13.49C5.19 13.62 5.22 13.63 5.13 13.36C5.08 13.22 4.96 12.94 4.86 12.71C4.21 11.33 3.24 10.47 1.93 10.12C1.45 9.99 0.43 9.88 0.16 9.93C-0.05 9.97 -0.04 9.92 0.20 9.62C0.74 8.92 1.62 8.19 2.63 7.58C3.53 7.05 4.78 6.52 5.40 6.41C5.53 6.38 5.55 6.39 5.55 6.48C5.55 6.68 5.78 7.07 6.07 7.38C6.77 8.12 7.98 8.71 9.23 8.89C9.51 8.93 9.81 8.96 9.90 8.96L10.07 8.96L10.07 8.73C10.07 8.44 10.18 7.85 10.31 7.46L10.42 7.15L10.50 7.41C10.62 7.76 10.91 8.32 11.07 8.51L11.20 8.67L11.44 8.58C11.75 8.46 12.29 8.46 12.63 8.58C12.87 8.67 12.89 8.67 12.96 8.59C13.06 8.49 13.28 7.98 13.41 7.58C13.47 7.40 13.53 7.23 13.56 7.21C13.63 7.12 13.93 8.34 13.93 8.75L13.93 8.95L14.32 8.93C16.15 8.85 17.47 8.17 18.52 6.78C18.72 6.52 18.82 6.42 18.89 6.42C18.95 6.42 19.19 6.48 19.41 6.54C20.51 6.86 22.01 7.84 23.15 8.97C23.55 9.37 24.00 9.91 24.00 10.00C24.00 10.02 23.90 10.02 23.78 10.00C23.39 9.93 22.56 9.95 22.20 10.03C21.72 10.13 21.07 10.45 20.66 10.79C20.07 11.26 19.62 11.85 19.01 12.95C18.82 13.28 18.67 13.56 18.66 13.57C18.65 13.57 18.44 13.52 18.18 13.46C17.55 13.29 16.67 13.25 16.09 13.36C15.11 13.56 14.12 14.18 13.37 15.04C12.83 15.68 12.25 16.69 12.02 17.38C11.98 17.51 11.94 17.62 11.93 17.62C11.92 17.62 11.90 17.55 11.89 17.46Z"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
 <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
@@ -164,6 +178,7 @@ button.ss{text-align:right}
 <nav class="tabs" id="tabs" hidden><div class="in" role="tablist">
   <button role="tab" data-tab="chats"><svg class="i"><use href="#i-chat"/></svg><span id="tl1">Conversas</span></button>
   <button role="tab" data-tab="act"><svg class="i"><use href="#i-act"/></svg><span>Atividade</span></button>
+  <button role="tab" data-tab="vendas"><svg class="i"><use href="#i-wallet"/></svg><span>Vendas</span></button>
 </div></nav>
 
 <section id="chat" aria-label="Conversa">
@@ -197,7 +212,7 @@ const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; 
 let KEY = localStorage.getItem('zfkey') || '';
 const hm = location.hash.match(/k=([^&]+)/);
 if (hm) { KEY = decodeURIComponent(hm[1]); localStorage.setItem('zfkey', KEY); history.replaceState(null, '', location.pathname); }
-let data = null, tab = 'chats', lastErr = '', openId = null, pick = null;
+let data = null, tab = 'chats', lastErr = '', openId = null, pick = null, sales = null, per = 'mes';
 const seen = jget('zfseen', {});   // chatId -> última vez que a conversa foi aberta
 const out = jget('zfout', {});     // chatId -> mensagens e funis enviados daqui
 
@@ -262,7 +277,7 @@ function render() {
   const old = data && online() && s && vOld(s.v);
   if (old) h += `<div class="note">A extensão no PC está na versão ${esc(s.v || 'antiga')}. Áudio e número real só funcionam na ${NEED}: atualize e recarregue o WhatsApp Web.</div>`;
   if (data && !online()) h += `<div class="note">${s ? 'O PC está sem sinal há ' + ago(s.seen) + '. O Chrome pode estar fechado ou com a aba em segundo plano.' : 'Aguardando a extensão conectar.'}</div>`;
-  if (s) {
+  if (s && tab !== 'vendas') {
     h += `<div class="card"><div class="row"><div class="t"><b>Gatilhos automáticos</b><div class="sub">${s.triggers ? 'Ligados, respondendo sozinho' : 'Desligados'}${s.rmk ? ` · ${s.rmk} em remarketing` : ''}</div></div><button class="sw" id="sw" role="switch" aria-checked="${!!s.triggers}" aria-label="Gatilhos automáticos"></button></div>`;
     for (const j of jobs) {
       const tot = Math.max(1, j.total | 0), dn = Math.min(tot, j.done | 0);
@@ -272,7 +287,8 @@ function render() {
     if (jobs.some((j) => j.state === 'running')) h += `<div class="row"><button class="btn sec bad wide" id="stop">Parar todos os envios</button></div>`;
     h += `</div>`;
   }
-  if (!data) h += `<div class="empty">${esc(lastErr || 'Conectando')}</div>`;
+  if (tab === 'vendas') h += renderSales();
+  else if (!data) h += `<div class="empty">${esc(lastErr || 'Conectando')}</div>`;
   else if (tab === 'chats') {
     h += list.length ? `<div class="card">${list.map((c) => `<button class="row chatrow ${c.unread ? 'new' : ''}" data-chat="${esc(c.chatId)}"><div class="av">${esc(ini(c))}</div><div class="t"><b>${esc(label(c))}</b><div class="sub">${esc(c.last.body || (KL[c.last.kind] || 'Mídia') + (c.last.aud && c.last.aud.dur ? ' · ' + fmtClock(c.last.aud.dur) : ''))}</div>${[...tagsOf(c).keys()].map((t) => `<span class="lt">${esc(t)}</span>`).join('')}</div><div><div class="meta mono">${ago(c.last.t)}</div>${c.unread ? `<span class="un">${c.unread}</span>` : ''}</div></button>`).join('')}</div>` : `<div class="empty">Nenhuma mensagem nas últimas 24 h</div>`;
   } else {
@@ -284,8 +300,41 @@ function render() {
   const sw = $('#sw'); if (sw) sw.onclick = () => send({ type: 'toggle', enabled: !s.triggers }, !s.triggers ? 'Ligando gatilhos' : 'Desligando gatilhos');
   const st = $('#stop'); if (st) st.onclick = () => send({ type: 'stopall' }, 'Parando envios');
   document.querySelectorAll('[data-chat]').forEach((r) => (r.onclick = () => openChat(r.dataset.chat)));
+  document.querySelectorAll('[data-per]').forEach((b) => (b.onclick = () => { per = b.dataset.per; render(); }));
+  const ad = $('#addid'); if (ad) ad.onsubmit = (e) => { e.preventDefault(); loadSales($('#pid').value); };
 }
-document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; scrollTo(0, 0); render(); }));
+
+/* ---------- vendas (pedidos da Hyppe) ---------- */
+const brl = (v) => 'R$ ' + (+v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const comOf = (o) => (o.comissao == null ? o.valor * 0.5 : o.comissao); // shortcut: sem comissão na Hyppe, estima 50%
+const PER = { dia: 'Hoje', sem: '7 dias', mes: 'Mês', all: 'Tudo' };
+function perStart() {
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  return per === 'dia' ? +d : per === 'sem' ? Date.now() - 7 * 864e5 : per === 'mes' ? +new Date(d.getFullYear(), d.getMonth(), 1) : 0;
+}
+async function loadSales(add) {
+  try {
+    sales = await api('/api/hyppe?p=vendas' + (add ? '&add=' + encodeURIComponent(add) : ''));
+    if (add) toast('Pedido ' + digits(add) + ' incluído');
+  } catch (e) { toast(e.message); if (!sales) sales = { orders: [], err: e.message }; }
+  if (tab === 'vendas' && !openId) render();
+}
+function renderSales() {
+  if (!sales) return `<div class="empty">Buscando pedidos na Hyppe</div>`;
+  const from = perStart(), os = sales.orders.filter((o) => o.t >= from), live = os.filter((o) => o.st !== 'lost');
+  const sum = (l, f) => l.reduce((a, o) => a + f(o), 0);
+  const done = live.filter((o) => o.st === 'done'), open = live.filter((o) => o.st === 'open'), lost = os.filter((o) => o.st === 'lost');
+  const est = live.some((o) => o.comissao == null) ? ' · parte estimada em 50%' : '';
+  const stl = (s) => (s ? s[0] + s.slice(1).toLowerCase().replace(/_/g, ' ') : 'Sem status');
+  let h = `<div class="per" role="group" aria-label="Período">${Object.entries(PER).map(([k, v]) => `<button data-per="${k}" aria-pressed="${per === k}">${v}</button>`).join('')}</div>`;
+  h += `<div class="kpi"><div class="card"><div class="lb">Vendido</div><div class="fig">${brl(sum(live, (o) => o.valor))}</div><div class="sub">${live.length} pedido${live.length === 1 ? '' : 's'} · ${done.length} entregue${done.length === 1 ? '' : 's'}</div></div>`;
+  h += `<div class="card"><div class="lb">Sua comissão</div><div class="fig acc">${brl(sum(done, comOf))}</div><div class="sub">${brl(sum(open, comOf))} a caminho${est}</div></div></div>`;
+  if (lost.length) h += `<div class="note">${lost.length} pedido${lost.length === 1 ? '' : 's'} perdido${lost.length === 1 ? '' : 's'} no período (${brl(sum(lost, (o) => o.valor))}), fora da conta</div>`;
+  h += `<div class="card">${os.map((o) => `<div class="row"><div class="t"><b>${esc(o.cliente || 'Pedido ' + o.id)}</b><div class="sub">${esc(o.produto)} · <span class="st-${o.st}">${esc(stl(o.status))}</span> · <span class="mono">${new Date(o.t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span></div></div><div class="val"><b>${brl(o.valor)}</b><div class="meta mono">${o.comissao == null ? '≈ ' : ''}${brl(comOf(o))}</div></div></div>`).join('') || `<div class="empty">${sales.err ? esc(sales.err) : 'Nenhum pedido neste período'}</div>`}`;
+  h += `<form class="addid" id="addid"><input id="pid" inputmode="numeric" placeholder="ID de um pedido feito fora daqui" aria-label="ID do pedido" autocomplete="off"><button class="btn sec">Incluir</button></form></div>`;
+  return h;
+}
+document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; scrollTo(0, 0); if (tab === 'vendas') loadSales(); render(); }));
 
 function renderLogin() {
   $('#tabs').hidden = true;
@@ -626,7 +675,7 @@ async function createOrder() {
       endereco: { cep, endereco: v('h-end'), numero: v('h-num'), cidade_id: c.cidade_id, bairro_id: c.bairro_id || undefined, nome_cidade: cidade, nome_uf: uf },
       data_agendamento: brDate(v('h-data')), produtos,
     });
-    closeSheet(); toast(`Pedido ${r.pedido_id} agendado para ${brDate(v('h-data'))}`);
+    closeSheet(); toast(r.aviso || `Pedido ${r.pedido_id} agendado para ${brDate(v('h-data'))}`);
     addTag('Pedido agendado');
     remind(v('h-data'), v('h-nome'), hyProd.nome, o.valor_venda);
   } catch (e) { toast(e.message); go.textContent = 'Tentar de novo'; go.disabled = false; }
@@ -650,7 +699,7 @@ async function send(cmd, msg) {
 async function poll() {
   if (!KEY) return render();
   try { data = await api('/api/state'); lastErr = ''; } catch (e) { lastErr = e.message; if (/inválida/.test(e.message)) { localStorage.removeItem('zfkey'); KEY = ''; } }
-  if (openId) { renderHead(); if (data) renderThread(); } else render();
+  if (openId) { renderHead(); if (data) renderThread(); } else if (document.activeElement && document.activeElement.id === 'pid') renderHead(); else render(); // não apaga o ID sendo digitado
 }
 let timer; const loop = () => { clearInterval(timer); if (!document.hidden) { poll(); timer = setInterval(poll, 3000); } };
 document.addEventListener('visibilitychange', loop); loop();
