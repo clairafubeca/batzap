@@ -17,6 +17,7 @@ function rcmd(c) { const [op, k, ...a] = c; const o = String(op).toUpperCase();
   if (o === 'ZADD') { const z = db.get(k) || []; z.push([Number(a[0]), a[1]]); db.set(k, z); return 1; }
   if (o === 'ZRANGEBYSCORE') return (db.get(k) || []).filter(([s]) => s >= Number(a[0]) && s <= Number(a[1])).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
   if (o === 'ZREMRANGEBYSCORE') { const z = db.get(k) || []; db.set(k, z.filter(([s]) => !(s >= Number(a[0]) && s <= Number(a[1])))); return 1; }
+  if (o === 'HSETNX') { const h = db.get(k) || {}; if (a[0] in h) return 0; h[a[0]] = a[1]; db.set(k, h); return 1; }
   if (o === 'HSET') { const h = db.get(k) || {}; for (let i = 0; i < a.length; i += 2) h[a[i]] = a[i + 1]; db.set(k, h); return 1; }
   if (o === 'HDEL') { const h = db.get(k) || {}; a.forEach((f) => delete h[f]); db.set(k, h); return 1; }
   if (o === 'HKEYS') return Object.keys(db.get(k) || {});

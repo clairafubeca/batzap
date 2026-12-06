@@ -1,5 +1,5 @@
 // Chamado pela EXTENSÃO: envia eventos + estado e recebe os comandos pendentes do celular.
-const { redis, guard, parse, TAG_RE } = require('./_lib');
+const { redis, guard, parse, TAG_RE, CHAT_RE } = require('./_lib');
 const DAY = 86400;
 
 module.exports = async (req, res) => {
@@ -18,6 +18,11 @@ module.exports = async (req, res) => {
       cmds.push(['LPUSH', 'zf:events', ...events.map((e) => JSON.stringify(e).slice(0, 2000))], ['LTRIM', 'zf:events', 0, 199], ['EXPIRE', 'zf:events', DAY]);
     }
     if (tagged.length) cmds.push(['HSET', 'zf:tags', ...tagged.flatMap((f) => [f, String(Date.now())])]);
+    for (const e of events) { // métricas: 1ª mensagem de cada lead e o 1º funil que ele recebeu
+      if (!CHAT_RE.test(e.chatId)) continue;
+      if (e.k === 'msg') cmds.push(['HSETNX', 'zf:leads', e.chatId, (+e.t || Date.now()) + '|' + String(e.phone || '').replace(/\D/g, '').slice(0, 20)]);
+      if (e.k === 'job' && e.funnel) cmds.push(['HSETNX', 'zf:lf', e.chatId, String(e.funnel).slice(0, 60)]);
+    }
     cmds.push(['SET', 'zf:state', JSON.stringify(state).slice(0, 20000), 'EX', DAY]);
     cmds.push(['EXISTS', 'zf:phone']);
     cmds.push(['LPOP', 'zf:cmds', 50]); // pega e apaga todos os comandos pendentes de uma vez

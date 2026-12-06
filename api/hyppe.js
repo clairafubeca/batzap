@@ -1,6 +1,6 @@
 // Chamado pelo CELULAR: repassa para a API da Hyppe com o token guardado na Vercel (HYPPE_TOKEN).
 // O token nunca vai para o navegador. Só os caminhos abaixo são liberados.
-const { guard, redis, parse } = require('./_lib');
+const { guard, redis, parse, CHAT_RE } = require('./_lib');
 
 const BASE = 'https://app.hyppe.com.br/api/';
 const POST_OK = ['checkout/produto', 'checkout/vinculados', 'checkout/cliente', 'checkout/estoque/cod', 'checkout/cidade', 'checkout/verificar-cep', 'checkout/mapa/endereco', 'checkout/pedidos/cod'];
@@ -30,7 +30,7 @@ async function vendas(req, res, token) {
   const due = [...all.values()].filter((o) => o.st === 'open' && now - (o.chk || 0) > 15 * 60e3).slice(0, 20);
   if (add && !all.has(add)) due.push({ id: +add, t: now, add: 1 }); // shortcut: pedido incluído pelo ID fica com a data de hoje (a Hyppe não informa a data da venda)
   let addErr = '';
-  const fresh = (await Promise.all(due.map((o) => consult(token, o.id).then((p) => ({ t: o.t, ...slim(p), chk: now }), (e) => { if (o.add) addErr = e.message; return null; })))).filter(Boolean);
+  const fresh = (await Promise.all(due.map((o) => consult(token, o.id).then((p) => ({ t: o.t, chat: o.chat, ...slim(p), chk: now }), (e) => { if (o.add) addErr = e.message; return null; })))).filter(Boolean);
   if (fresh.length) await redis([['HSET', ORDERS, ...fresh.flatMap((o) => [String(o.id), JSON.stringify(o)])]]);
   for (const o of fresh) all.set(String(o.id), o);
   if (addErr) return res.status(404).json({ error: addErr });
@@ -51,7 +51,8 @@ module.exports = async (req, res) => {
       : await call(token, path, 'POST', JSON.stringify(req.body && typeof req.body === 'object' ? req.body : {}));
     // Pedido criado: guarda para o painel de vendas. Se o Redis falhar, o pedido já existe na Hyppe e dá para incluir pelo ID.
     if (path === 'checkout/pedidos/cod' && status < 400 && j && j.pedido && j.pedido.id) {
-      const o = { t: Date.now(), ...slim(j.pedido), chk: Date.now() };
+      const chat = String(req.query.chat || '');
+      const o = { t: Date.now(), chat: CHAT_RE.test(chat) ? chat : undefined, ...slim(j.pedido), chk: Date.now() };
       await redis([['HSET', ORDERS, String(o.id), JSON.stringify(o)]]).catch(() => { j.aviso = 'Pedido criado, mas não entrou no painel de vendas: inclua pelo ID'; });
     }
     res.status(status).json(j);
