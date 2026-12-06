@@ -13,6 +13,9 @@ Você mantém DOIS repositórios que funcionam juntos. Mude o mínimo, preserve 
 2. Áudio recebido: baixar (`WPP.chat.downloadMedia`) → decodificar → WAV mono ≤16 kHz → `/api/audio` → player com play/pause, onda, duração, progresso. Falha vira motivo visível, nunca player morto.
 3. Funil só uma vez por lead: registro permanente `zf_entered` (chave = chatId e `p:telefone`), marcado em TODO `runner.start` (manual, celular, gatilho). Quem já entrou em QUALQUER funil não recebe outro automaticamente (nem por palavra-chave). A resposta do lead é continuação, nunca reinício.
    - Etiquetas: hash `zf:tags` no Redis, campo `chatId|telefone|etiqueta`. A extensão põe "Recebeu funil" quando o funil termina (ao menos 1 etapa enviada); o painel mostra, põe e tira (`/api/cmd` tipo `tag`). Lead com qualquer etiqueta não recebe funil automático; tirar todas as etiquetas libera o lead de novo (apaga `zf_entered` e o intervalo por contato).
+   - Etapas: `alerts.js` também etiqueta "Mandou endereço", "Quer comprar" e "Objeção: …". O painel põe "Pedido agendado" ao criar o pedido na Hyppe.
+   - PC desligado: mensagem de até 12 h atrás dispara o gatilho só se a última mensagem da conversa não for sua (`lastIsMine` em `bridge.js`).
+   - Lembrete de entrega: ao agendar o pedido, o painel grava em `zf:later` (zset, `/api/cmd` tipo `later`) uma mensagem para as 9h da véspera (ou 8h do dia). O `/api/sync` entrega como `send` quando vence.
    - "Preço?" no começo da conversa: quando um gatilho vai disparar, a extensão responde na hora "Só um instante {nome}, já irei enviar os valores…" (`triggers.js`, `QUICK`), em paralelo ao funil.
 4. Mensagens do lead vão ao servidor na hora (`flushSoon`); o alarme de 30 s do `background.js` garante sincronização com a aba escondida.
 5. Design: mobile-first, limpo, tokens únicos, sem emoji/gradiente/brilho, claro+escuro, alvos ≥44 px.

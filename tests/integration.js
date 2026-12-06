@@ -14,6 +14,9 @@ function rcmd(c) { const [op, k, ...a] = c; const o = String(op).toUpperCase();
   if (o === 'RPUSH') { const l = db.get(k) || []; l.push(...a); db.set(k, l); return l.length; }
   if (o === 'LTRIM') { const l = db.get(k) || []; let [s, e] = a.map(Number); const n = l.length; if (s < 0) s += n; if (e < 0) e += n; db.set(k, l.slice(s, e + 1)); return 'OK'; }
   if (o === 'LRANGE') { const l = db.get(k) || []; return l.slice(Number(a[0]), Number(a[1]) + 1); }
+  if (o === 'ZADD') { const z = db.get(k) || []; z.push([Number(a[0]), a[1]]); db.set(k, z); return 1; }
+  if (o === 'ZRANGEBYSCORE') return (db.get(k) || []).filter(([s]) => s >= Number(a[0]) && s <= Number(a[1])).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+  if (o === 'ZREMRANGEBYSCORE') { const z = db.get(k) || []; db.set(k, z.filter(([s]) => !(s >= Number(a[0]) && s <= Number(a[1])))); return 1; }
   if (o === 'HSET') { const h = db.get(k) || {}; for (let i = 0; i < a.length; i += 2) h[a[i]] = a[i + 1]; db.set(k, h); return 1; }
   if (o === 'HDEL') { const h = db.get(k) || {}; a.forEach((f) => delete h[f]); db.set(k, h); return 1; }
   if (o === 'HKEYS') return Object.keys(db.get(k) || {});
@@ -46,7 +49,7 @@ const chrome = { runtime: { getManifest: () => JSON.parse(fs.readFileSync(EXT + 
     sendMessage: (m) => new Promise((res) => bgListener(m, {}, res)) },
   storage: { local: { get: async (k) => { const o = {}; (k === null ? Object.keys(store) : [].concat(k)).forEach((x) => { if (store[x] !== undefined) o[x] = JSON.parse(JSON.stringify(store[x])); }); return o; }, set: async (o) => Object.assign(store, JSON.parse(JSON.stringify(o))) } } };
 const listeners = []; const win = { addEventListener: (n, f) => n === 'message' && listeners.push(f), postMessage: (data) => setTimeout(() => listeners.forEach((f) => f({ source: win, data })), 0) }; win.window = win;
-const handlers = {}, started = [], sentToWA = [];
+const handlers = {}, started = [], sentToWA = [], lastMine = new Set();
 const WPP = { isReady: true, on: (ev, fn) => (handlers[ev] = fn),
   contact: { get: () => ({ pushname: 'Herculano' }), getPnLidEntry: async (r) => ({ phoneNumber: { id: /5511/.test(String(r)) ? '5511988887777' : '5553999991234' } }) },
   chat: { downloadMedia: async () => new Blob([new Uint8Array(4000)], { type: 'audio/ogg; codecs=opus' }) } };
@@ -54,7 +57,7 @@ class FakeBuf { constructor(d) { this.duration = d; this.d = new Float32Array(Ma
 class AC { async decodeAudioData() { return new FakeBuf(7.4); } close() {} }
 class OAC { constructor(c, len, rate) { this.len = len; this.destination = {}; } createBufferSource() { return { connect() {}, start() {} }; } async startRendering() { return { getChannelData: () => new Float32Array(this.len).fill(0.1) }; } }
 const ZF = { diag: {}, ctx: { ready: true, injected: true }, store: { uid: () => Math.random().toString(36).slice(2, 9) },
-  bridge: { call: async (op, p) => { sentToWA.push({ op, ...p }); return {}; } },
+  bridge: { call: async (op, p) => { if (op === 'lastIsMine') return lastMine.has(p.chatId); sentToWA.push({ op, ...p }); return {}; } },
   runner: { jobs: [], _cb: [], onChange(f) { this._cb.push(f); }, isBusy: () => false, validate: () => null, stop() {}, fill: (t, x) => t.replace('{nome}', x.given),
     start(f, t) { started.push(f.name + ' -> ' + (t.phone || t.id)); const job = { id: 'j' + started.length, target: t, funnelName: f.name, state: 'running', status: 'enviando', done: 0, total: f.steps.length }; this.jobs.push(job); ZF.triggers.markEntered(t, f.id); this._cb.forEach((c) => c()); this.job = job; return job; },
     finish() { const j = this.job; j.state = 'done'; j.done = j.total; this._cb.forEach((c) => c()); } } };
@@ -74,7 +77,7 @@ const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true
   w.navigator.clipboard = { writeText: async (t) => (w.__copied = t) }; w.addEventListener('error', (e) => console.log('  ERRO NA PÁGINA:', e.message)); } });
 const w = dom.window, $ = (s) => w.document.querySelector(s);
 const now = () => Math.floor(Date.now() / 1000) + 5;
-const wa = (type, body, id, chat = '1923490200@lid') => handlers['chat.new_message']({ id: { remote: { _serialized: chat }, fromMe: false, _serialized: 'false_' + chat + '_' + id }, type, body, t: now(), notifyName: 'Herculano', caption: '', duration: 7.4 });
+const wa = (type, body, id, chat = '1923490200@lid', t = now()) => handlers['chat.new_message']({ id: { remote: { _serialized: chat }, fromMe: false, _serialized: 'false_' + chat + '_' + id }, type, body, t, notifyName: 'Herculano', caption: '', duration: 7.4 });
 
 (async () => {
   await sleep(1500);
@@ -125,6 +128,18 @@ const wa = (type, body, id, chat = '1923490200@lid') => handlers['chat.new_messa
   console.log('\n6) Disparar funil pelo painel (⚡) e acompanhar');
   $('#fz').click(); await sleep(50); w.document.querySelector('#box [data-f] > button.row').click(); w.document.querySelector('#box [data-go]').click(); await sleep(3800);
   ok(/Funil/.test($('#thread').textContent) && /Enviando pelo PC|Enviado/.test($('#thread').textContent), 'funil via painel: ' + ($('#thread .ss:last-child') || { textContent: '?' }).textContent);
+  console.log('\n6b) Mensagem que chegou com o PC desligado (1 h atrás)');
+  const n0 = started.length, ago1h = Math.floor(Date.now() / 1000) - 3600;
+  lastMine.add('5511977776666@c.us'); await wa('chat', 'oi', 'O1', '5511977776666@c.us', ago1h); await sleep(600);
+  ok(started.length === n0, 'já respondida pelo celular: não dispara');
+  await wa('chat', 'oi', 'O2', '5511966665555@c.us', ago1h); await sleep(600);
+  ok(started.length === n0 + 1 && /5511966665555/.test(started[n0]), 'sem resposta: dispara o funil (' + started[n0] + ')');
+  await wa('chat', 'oi', 'O3', '5511955554444@c.us', ago1h - 13 * 3600); await sleep(600);
+  ok(started.length === n0 + 1, 'mais de 12 h: ignora');
+  console.log('\n6c) Lembrete agendado sai na hora certa');
+  await route('/api/cmd', { method: 'POST', headers: { 'x-zf-key': KEY }, body: JSON.stringify({ type: 'later', at: Date.now() + 300, chatId: '1923490200@lid', name: 'Herculano', text: 'Lembrete: amanhã chega' }) });
+  await sleep(100); ok(!sentToWA.some((s) => s.text === 'Lembrete: amanhã chega'), 'antes da hora: nada');
+  await sleep(800); ok(sentToWA.some((s) => s.text === 'Lembrete: amanhã chega' && s.chatId === '1923490200@lid'), 'na hora: enviado ao lead');
   console.log('\n7) Despertador (aba escondida)');
   const before = tabsMsgs; await alarmFn({ name: 'zf-tick' }); ok(tabsMsgs === before + 1, 'alarme cutuca a aba do WhatsApp Web');
   console.log(`\n${pass} ok, ${fail} falha(s)`); process.exit(fail ? 1 : 0);

@@ -1,5 +1,5 @@
 // Chamado pelo CELULAR: enfileira um comando para a extensão.
-// Tipos: run (dispara funil), send (mensagem digitada), toggle (gatilhos), stopall; tag (etiqueta: grava direto, sem passar pelo PC).
+// Tipos: run (dispara funil), send (mensagem digitada), toggle (gatilhos), stopall; tag (etiqueta) e later (mensagem agendada): gravam direto, sem passar pelo PC.
 const { redis, guard, TAG_RE } = require('./_lib');
 const crypto = require('crypto');
 
@@ -19,6 +19,13 @@ module.exports = async (req, res) => {
       if (del.length) ops.push(['HDEL', 'zf:tags', ...del]);
       await redis(ops);
       return res.status(200).json({ ok: true });
+    }
+    if (b.type === 'later') { // vira um "send" quando chegar a hora (o /api/sync entrega)
+      const at = Number(b.at), text = str(b.text, 4000).trim(), chatId = str(b.chatId, 64);
+      if (!text || !CHAT_RE.test(chatId) || !(at > Date.now()) || at > Date.now() + 60 * 86400000) return res.status(400).json({ error: 'Agendamento inválido' });
+      const item = { id: crypto.randomBytes(6).toString('hex'), type: 'send', chatId, name: str(b.name, 60), phone: str(b.phone, 20).replace(/\D/g, ''), text };
+      await redis([['ZADD', 'zf:later', String(at), JSON.stringify(item)]]);
+      return res.status(200).json({ ok: true, id: item.id });
     }
     const cmd = { id: crypto.randomBytes(6).toString('hex'), t: Date.now(), type: str(b.type, 12) };
     if (cmd.type === 'run') {

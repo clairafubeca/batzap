@@ -224,7 +224,7 @@ const label = (c) => c.name || fmtPhone(c.phone) || 'Número indisponível';
 const ini = (c) => { const ch = (c.name || '').trim()[0] || ''; return /\p{L}/u.test(ch) ? ch.toUpperCase() : '#'; };
 const KL = { image: 'Imagem', video: 'Vídeo', ptt: 'Áudio', audio: 'Áudio', document: 'Documento', sticker: 'Figurinha', location: 'Localização', vcard: 'Contato', multi_vcard: 'Contatos' };
 const AUD = ['ptt', 'audio'];
-const NEED = '2.9.0';
+const NEED = '2.10.0';
 const vOld = (v) => { const a = String(v || '0').split('.').map(Number), b = NEED.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== b[i]) return (a[i] || 0) < b[i]; } return false; };
 const fmtClock = (s) => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const online = () => { const s = data && data.state; return !!(s && data.now - s.seen < 120000); };
@@ -627,7 +627,19 @@ async function createOrder() {
       data_agendamento: brDate(v('h-data')), produtos,
     });
     closeSheet(); toast(`Pedido ${r.pedido_id} agendado para ${brDate(v('h-data'))}`);
+    addTag('Pedido agendado');
+    remind(v('h-data'), v('h-nome'), hyProd.nome, o.valor_venda);
   } catch (e) { toast(e.message); go.textContent = 'Tentar de novo'; go.disabled = false; }
+}
+// Lembrete ao lead: 9h da véspera; se já passou, 8h do dia da entrega. Reduz recusa na porta (COD).
+function remind(iso, nome, produto, valor) {
+  const [y, m, d] = iso.split('-').map(Number), now = Date.now();
+  let at = new Date(y, m - 1, d - 1, 9).getTime(), quando = 'amanhã';
+  if (at <= now) { at = new Date(y, m - 1, d, 8).getTime(); quando = 'hoje'; }
+  if (at <= now) return;
+  const first = (nome || '').trim().split(/\s+/)[0] || '';
+  const text = `Oi${first ? ' ' + first : ''}! Passando pra lembrar que ${quando} chega o seu pedido (${produto}). O pagamento é na entrega: deixe R$ ${Number(valor || 0).toFixed(2).replace('.', ',')} separado, tá? Qualquer dúvida é só chamar.`;
+  api('/api/cmd', { type: 'later', at, chatId: openId, name: openName, phone: openPhone, text }).catch((e) => toast('Lembrete não agendado: ' + e.message));
 }
 $('#hy').onclick = openOrder;
 
