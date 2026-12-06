@@ -88,7 +88,7 @@ const wa = (type, body, id, chat = '1923490200@lid') => handlers['chat.new_messa
   ok(started.length === 1, 'continua 1 disparo no total (' + started.length + ')');
   await wa('chat', 'qual o preço?', 'M5'); await sleep(600);
   ok(started.length === 1, 'quem já entrou NÃO recebe outro funil por palavra-chave (' + started.length + ')');
-  ok(!sentToWA.some((s) => /instante/.test(s.text || '')), 'nem a resposta rápida de preço');
+  ok(!sentToWA.some((s) => /valores/.test(s.text || '')), 'nem a resposta rápida de preço');
   console.log('\n2b) Etiqueta automática pós-funil, visível e removível no painel');
   ZF.runner.finish(); await sleep(3600); w.document.querySelector('[data-chat]').click(); await sleep(300);
   const chip = () => [...w.document.querySelectorAll('#ctags [data-tag]')].find((b) => b.dataset.tag === 'Recebeu funil');
@@ -104,7 +104,7 @@ const wa = (type, body, id, chat = '1923490200@lid') => handlers['chat.new_messa
   $('#back').click(); await sleep(100);
   console.log('\n2c) Lead novo pergunta "preço?" → resposta imediata + funil');
   await wa('chat', 'preço?', 'P1', '5511988887777@c.us'); await sleep(100);
-  ok(sentToWA.some((s) => s.chatId === '5511988887777@c.us' && /instante/.test(s.text) && /Herculano/.test(s.text)), 'resposta rápida na hora: ' + (sentToWA.find((s) => /instante/.test(s.text || '')) || {}).text);
+  ok(sentToWA.some((s) => s.chatId === '5511988887777@c.us' && /valores/.test(s.text) && /Herculano/.test(s.text)), 'resposta rápida na hora: ' + (sentToWA.find((s) => /valores/.test(s.text || '')) || {}).text);
   await sleep(600);
   ok(/Preços -> 5511988887777/.test(started[2] || ''), 'e o funil de preços em seguida: ' + started[2]);
   console.log('\n3) Lead manda áudio → player no painel');
