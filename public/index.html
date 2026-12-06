@@ -224,7 +224,7 @@ const label = (c) => c.name || fmtPhone(c.phone) || 'Número indisponível';
 const ini = (c) => { const ch = (c.name || '').trim()[0] || ''; return /\p{L}/u.test(ch) ? ch.toUpperCase() : '#'; };
 const KL = { image: 'Imagem', video: 'Vídeo', ptt: 'Áudio', audio: 'Áudio', document: 'Documento', sticker: 'Figurinha', location: 'Localização', vcard: 'Contato', multi_vcard: 'Contatos' };
 const AUD = ['ptt', 'audio'];
-const NEED = '2.10.0';
+const NEED = '2.11.0';
 const vOld = (v) => { const a = String(v || '0').split('.').map(Number), b = NEED.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== b[i]) return (a[i] || 0) < b[i]; } return false; };
 const fmtClock = (s) => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const online = () => { const s = data && data.state; return !!(s && data.now - s.seen < 120000); };
@@ -263,7 +263,7 @@ function render() {
   if (old) h += `<div class="note">A extensão no PC está na versão ${esc(s.v || 'antiga')}. Áudio e número real só funcionam na ${NEED}: atualize e recarregue o WhatsApp Web.</div>`;
   if (data && !online()) h += `<div class="note">${s ? 'O PC está sem sinal há ' + ago(s.seen) + '. O Chrome pode estar fechado ou com a aba em segundo plano.' : 'Aguardando a extensão conectar.'}</div>`;
   if (s) {
-    h += `<div class="card"><div class="row"><div class="t"><b>Gatilhos automáticos</b><div class="sub">${s.triggers ? 'Ligados, respondendo sozinho' : 'Desligados'}</div></div><button class="sw" id="sw" role="switch" aria-checked="${!!s.triggers}" aria-label="Gatilhos automáticos"></button></div>`;
+    h += `<div class="card"><div class="row"><div class="t"><b>Gatilhos automáticos</b><div class="sub">${s.triggers ? 'Ligados, respondendo sozinho' : 'Desligados'}${s.rmk ? ` · ${s.rmk} em remarketing` : ''}</div></div><button class="sw" id="sw" role="switch" aria-checked="${!!s.triggers}" aria-label="Gatilhos automáticos"></button></div>`;
     for (const j of jobs) {
       const tot = Math.max(1, j.total | 0), dn = Math.min(tot, j.done | 0);
       const bar = tot <= 24 ? `<div class="seg">${Array.from({ length: tot }, (_, i) => `<i class="${i < dn ? 'd' : ''}"></i>`).join('')}</div>` : `<div class="seg"><i class="d" style="flex:${dn}"></i><i style="flex:${tot - dn}"></i></div>`;

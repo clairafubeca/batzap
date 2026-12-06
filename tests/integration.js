@@ -140,6 +140,16 @@ const wa = (type, body, id, chat = '1923490200@lid', t = now()) => handlers['cha
   await route('/api/cmd', { method: 'POST', headers: { 'x-zf-key': KEY }, body: JSON.stringify({ type: 'later', at: Date.now() + 300, chatId: '1923490200@lid', name: 'Herculano', text: 'Lembrete: amanhã chega' }) });
   await sleep(100); ok(!sentToWA.some((s) => s.text === 'Lembrete: amanhã chega'), 'antes da hora: nada');
   await sleep(800); ok(sentToWA.some((s) => s.text === 'Lembrete: amanhã chega' && s.chatId === '1923490200@lid'), 'na hora: enviado ao lead');
+  console.log('\n6d) Remarketing para quem recebeu o funil e ficou em silêncio');
+  ZF.runner.start({ id: 'F1', name: 'Boas-vindas', steps: [{}] }, { id: '5511933332222@c.us', phone: '5511933332222', given: 'Ana' }); ZF.runner.finish(); await sleep(50);
+  const at = (h0, ok9) => { let x = Date.now() + h0 * 3600000; while ((new Date(x).getHours() >= 9 && new Date(x).getHours() < 20) !== ok9) x += 3600000; return x; };
+  const rm = () => sentToWA.filter((s) => s.chatId === '5511933332222@c.us');
+  await ZF.triggers.rmkTick(Date.now() + 3600000); ok(rm().length === 0, 'antes de 3 h: nada');
+  await ZF.triggers.rmkTick(at(3.1, false)); ok(rm().length === 0, 'fora do horário (20h–9h): nada');
+  await ZF.triggers.rmkTick(at(3.1, true)); ok(rm().length === 1 && /Oi Ana, conseguiu ver/.test(rm()[0].text), 'mensagem 1: ' + (rm()[0] || {}).text);
+  await ZF.triggers.rmkTick(at(3.2, true)); ok(rm().length === 1, 'não repete a mesma mensagem');
+  await wa('chat', 'vi sim, obrigado', 'R1', '5511933332222@c.us'); await sleep(50);
+  await ZF.triggers.rmkTick(at(25, true)); ok(rm().length === 1, 'lead respondeu: remarketing para');
   console.log('\n7) Despertador (aba escondida)');
   const before = tabsMsgs; await alarmFn({ name: 'zf-tick' }); ok(tabsMsgs === before + 1, 'alarme cutuca a aba do WhatsApp Web');
   console.log(`\n${pass} ok, ${fail} falha(s)`); process.exit(fail ? 1 : 0);

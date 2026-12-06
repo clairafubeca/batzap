@@ -16,6 +16,7 @@ Você mantém DOIS repositórios que funcionam juntos. Mude o mínimo, preserve 
    - Etapas: `alerts.js` também etiqueta "Mandou endereço", "Quer comprar" e "Objeção: …". O painel põe "Pedido agendado" ao criar o pedido na Hyppe.
    - PC desligado: mensagem de até 12 h atrás dispara o gatilho só se a última mensagem da conversa não for sua (`lastIsMine` em `bridge.js`).
    - Lembrete de entrega: ao agendar o pedido, o painel grava em `zf:later` (zset, `/api/cmd` tipo `later`) uma mensagem para as 9h da véspera (ou 8h do dia). O `/api/sync` entrega como `send` quando vence.
+   - Remarketing (`triggers.js`, `rmkTick`): quem terminou um funil e não respondeu recebe as mensagens de `cfg.rmk.steps` (horas contadas do fim do funil, texto ou funil), 1 envio por minuto, das 9h às 20h. A sequência para quando o lead responde ou ganha uma etiqueta de avanço. Cada envio põe a etiqueta "Remarketing N", e `state.rmk` mostra no painel quantos leads estão na fila.
    - "Preço?" no começo da conversa: quando um gatilho vai disparar, a extensão responde na hora "Só um instante {nome}, já irei enviar os valores…" (`triggers.js`, `QUICK`), em paralelo ao funil.
 4. Mensagens do lead vão ao servidor na hora (`flushSoon`); o alarme de 30 s do `background.js` garante sincronização com a aba escondida.
 5. Design: mobile-first, limpo, tokens únicos, sem emoji/gradiente/brilho, claro+escuro, alvos ≥44 px.
