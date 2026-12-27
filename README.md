@@ -42,6 +42,11 @@ Na conversa, o botão de caixa abre **Agendar pedido**: busca o produto pelo ID,
 ## Áudios recebidos
 A extensão baixa o áudio do WhatsApp Web, converte para WAV e envia em pedaços para `POST /api/audio`. O celular baixa o arquivo com `GET /api/audio?id=...` (cabeçalho `x-zf-key`) e toca no player da conversa. Os arquivos ficam 24 h no Redis. Áudios com mais de 3 minutos não são enviados.
 
+## Despertador: PC caiu
+1. Em healthchecks.io, crie um check com período de 1 min e tolerância (grace) de 3 min e ligue o alerta (ex.: Pushover em prioridade de emergência).
+2. Na Vercel, crie a variável `HC_URL` com o endereço de ping do check e refaça o deploy.
+3. Sem a variável, nada muda. O alerta toca se o PC, a internet, o Chrome ou o WhatsApp Web pararem.
+
 ## Deploy (resumo)
 1. Variáveis na Vercel: `ZF_KEY` (mínimo 12 caracteres, a mesma da extensão) e o Upstash Redis conectado ao projeto.
 2. `git add -A && git commit -m "..." && git push` — a Vercel faz o deploy sozinha.

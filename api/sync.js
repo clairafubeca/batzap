@@ -2,6 +2,14 @@
 const { redis, guard, parse, TAG_RE, CHAT_RE } = require('./_lib');
 const DAY = 86400;
 
+// Despertador: enquanto o PC e o WhatsApp Web estão vivos, avisa o vigia externo (Healthchecks.io). Se o aviso parar, ele toca o celular.
+let pinged = 0;
+async function alive() {
+  if (!process.env.HC_URL || Date.now() - pinged < 50000) return;
+  pinged = Date.now();
+  await fetch(process.env.HC_URL, { signal: AbortSignal.timeout(3000) }).catch(() => {}); // o vigia fora do ar não pode parar a sincronização
+}
+
 module.exports = async (req, res) => {
   if (!guard(req, res)) return;
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' });
@@ -38,7 +46,7 @@ module.exports = async (req, res) => {
     const now = Date.now();
     cmds.push(['ZRANGEBYSCORE', 'zf:later', 0, now], ['ZREMRANGEBYSCORE', 'zf:later', 0, now]); // mensagens agendadas que venceram
     cmds.push(['HKEYS', 'zf:tags']); // shortcut: manda todas as etiquetas a cada sincronização; trocar por versão/diff se passar de alguns milhares
-    const out = await redis(cmds, true);
+    const [out] = await Promise.all([redis(cmds, true), state.wpp ? alive() : null]);
     const phone = out[out.length - 5] === 1;
     const raw = (out[out.length - 4] || []).map(parse).filter(Boolean);
     const due = (out[out.length - 3] || []).map(parse).filter(Boolean).map((c) => Object.assign(c, { t: now })); // t = agora: a extensão descarta comando com mais de 5 min

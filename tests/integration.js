@@ -25,7 +25,8 @@ function rcmd(c) { const [op, k, ...a] = c; const o = String(op).toUpperCase();
   if (o === 'LPOP') { const l = db.get(k) || []; const n = Number(a[0] || 1); const out = l.splice(0, n); db.set(k, l); return out.length ? out : null; }
   throw new Error('comando não suportado: ' + o); }
 const realFetch = global.fetch;
-global.fetch = async (url, opt = {}) => { if (String(url).startsWith('https://redis.fake')) { const cmds = JSON.parse(opt.body); const res = cmds.map((c) => ({ result: rcmd(c) })); return { ok: true, json: async () => res }; } return realFetch(url, opt); };
+let pings = 0;
+global.fetch = async (url, opt = {}) => { if (url === 'https://hc.fake/x') { pings++; throw new Error('vigia fora do ar'); } if (String(url).startsWith('https://redis.fake')) { const cmds = JSON.parse(opt.body); const res = cmds.map((c) => ({ result: rcmd(c) })); return { ok: true, json: async () => res }; } return realFetch(url, opt); };
 
 /* ---------- APIs reais ---------- */
 const H = { sync: require(SITE + '/api/sync.js'), state: require(SITE + '/api/state.js'), audio: require(SITE + '/api/audio.js'), cmd: require(SITE + '/api/cmd.js'), history: require(SITE + '/api/history.js') };
@@ -83,6 +84,11 @@ const now = () => Math.floor(Date.now() / 1000) + 5;
 const wa = (type, body, id, chat = '1923490200@lid', t = now(), fromMe = false) => handlers['chat.new_message']({ id: { remote: { _serialized: chat }, fromMe, _serialized: 'false_' + chat + '_' + id }, type, body, t, notifyName: 'Herculano', caption: '', duration: 7.4 });
 
 (async () => {
+  const sync = (wpp) => route('/api/sync', { method: 'POST', headers: { 'x-zf-key': KEY }, body: JSON.stringify({ state: { wpp } }) });
+  process.env.HC_URL = 'https://hc.fake/x'; // ligado só aqui: a extensão simulada também sincroniza em paralelo
+  const off = sync(false), p1 = pings, on = sync(true), p2 = pings, again = sync(true), p3 = pings;
+  delete process.env.HC_URL; const rs = await on; await off; await again;
+  ok(p1 === 0 && p2 === 1 && p3 === 1 && rs.ok, 'despertador: só avisa com o WhatsApp conectado, no máximo 1 vez por minuto, e o vigia fora do ar não para o site');
   await sleep(1500);
   console.log('\n1) Lead novo manda texto → aparece no painel');
   await wa('chat', 'Olá! Posso ter mais informações sobre isso?', 'M1'); await sleep(3600);
