@@ -69,6 +69,7 @@ vm.runInContext(fs.readFileSync(EXT + '/src/bridge-msgs.js', 'utf8'), main);
 const iso = vm.createContext(Object.assign({}, common, { window: win, self: { ZF }, chrome, setTimeout: (fn, ms) => setTimeout(fn, ms === 4000 ? 40 : ms) }));
 ZF.runner.getMsg = null;
 vm.runInContext(fs.readFileSync(EXT + '/src/triggers.js', 'utf8'), iso);
+vm.runInContext(fs.readFileSync(EXT + '/src/alerts.js', 'utf8'), iso);
 vm.runInContext(fs.readFileSync(EXT + '/src/remote.js', 'utf8'), iso);
 
 /* ---------- Painel real (jsdom) ---------- */
