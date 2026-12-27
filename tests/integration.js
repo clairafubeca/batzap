@@ -20,6 +20,7 @@ function rcmd(c) { const [op, k, ...a] = c; const o = String(op).toUpperCase();
   if (o === 'HSETNX') { const h = db.get(k) || {}; if (a[0] in h) return 0; h[a[0]] = a[1]; db.set(k, h); return 1; }
   if (o === 'HSET') { const h = db.get(k) || {}; for (let i = 0; i < a.length; i += 2) h[a[i]] = a[i + 1]; db.set(k, h); return 1; }
   if (o === 'HDEL') { const h = db.get(k) || {}; a.forEach((f) => delete h[f]); db.set(k, h); return 1; }
+  if (o === 'HVALS') return Object.values(db.get(k) || {});
   if (o === 'HKEYS') return Object.keys(db.get(k) || {});
   if (o === 'LPOP') { const l = db.get(k) || []; const n = Number(a[0] || 1); const out = l.splice(0, n); db.set(k, l); return out.length ? out : null; }
   throw new Error('comando não suportado: ' + o); }
@@ -27,7 +28,7 @@ const realFetch = global.fetch;
 global.fetch = async (url, opt = {}) => { if (String(url).startsWith('https://redis.fake')) { const cmds = JSON.parse(opt.body); const res = cmds.map((c) => ({ result: rcmd(c) })); return { ok: true, json: async () => res }; } return realFetch(url, opt); };
 
 /* ---------- APIs reais ---------- */
-const H = { sync: require(SITE + '/api/sync.js'), state: require(SITE + '/api/state.js'), audio: require(SITE + '/api/audio.js'), cmd: require(SITE + '/api/cmd.js') };
+const H = { sync: require(SITE + '/api/sync.js'), state: require(SITE + '/api/state.js'), audio: require(SITE + '/api/audio.js'), cmd: require(SITE + '/api/cmd.js'), history: require(SITE + '/api/history.js') };
 async function route(url, opt = {}) {
   const u = new URL(url, BASE), name = u.pathname.replace('/api/', '');
   const hdr = Object.fromEntries(Object.entries(opt.headers || {}).map(([k, v]) => [k.toLowerCase(), v]));
@@ -51,7 +52,7 @@ const chrome = { runtime: { getManifest: () => JSON.parse(fs.readFileSync(EXT + 
   storage: { local: { get: async (k) => { const o = {}; (k === null ? Object.keys(store) : [].concat(k)).forEach((x) => { if (store[x] !== undefined) o[x] = JSON.parse(JSON.stringify(store[x])); }); return o; }, set: async (o) => Object.assign(store, JSON.parse(JSON.stringify(o))) } } };
 const listeners = []; const win = { addEventListener: (n, f) => n === 'message' && listeners.push(f), postMessage: (data) => setTimeout(() => listeners.forEach((f) => f({ source: win, data })), 0) }; win.window = win;
 const handlers = {}, started = [], sentToWA = [], lastMine = new Set();
-const WPP = { isReady: true, on: (ev, fn) => (handlers[ev] = fn),
+const WPP = { isReady: true, loader: { isLoggedIn: true }, on: (ev, fn) => (handlers[ev] = fn),
   contact: { get: () => ({ pushname: 'Herculano' }), getPnLidEntry: async (r) => ({ phoneNumber: { id: /5511/.test(String(r)) ? '5511988887777' : '5553999991234' } }) },
   chat: { downloadMedia: async () => new Blob([new Uint8Array(4000)], { type: 'audio/ogg; codecs=opus' }) } };
 class FakeBuf { constructor(d) { this.duration = d; this.d = new Float32Array(Math.floor(d * 48000)).map((_, i) => Math.sin(i / 40) * (i % 20000 < 12000 ? 0.8 : 0.1)); } getChannelData() { return this.d; } }
@@ -78,7 +79,7 @@ const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true
   w.navigator.clipboard = { writeText: async (t) => (w.__copied = t) }; w.addEventListener('error', (e) => console.log('  ERRO NA PÁGINA:', e.message)); } });
 const w = dom.window, $ = (s) => w.document.querySelector(s);
 const now = () => Math.floor(Date.now() / 1000) + 5;
-const wa = (type, body, id, chat = '1923490200@lid', t = now()) => handlers['chat.new_message']({ id: { remote: { _serialized: chat }, fromMe: false, _serialized: 'false_' + chat + '_' + id }, type, body, t, notifyName: 'Herculano', caption: '', duration: 7.4 });
+const wa = (type, body, id, chat = '1923490200@lid', t = now(), fromMe = false) => handlers['chat.new_message']({ id: { remote: { _serialized: chat }, fromMe, _serialized: 'false_' + chat + '_' + id }, type, body, t, notifyName: 'Herculano', caption: '', duration: 7.4 });
 
 (async () => {
   await sleep(1500);
@@ -151,6 +152,30 @@ const wa = (type, body, id, chat = '1923490200@lid', t = now()) => handlers['cha
   await ZF.triggers.rmkTick(at(3.2, true)); ok(rm().length === 1, 'não repete a mesma mensagem');
   await wa('chat', 'vi sim, obrigado', 'R1', '5511933332222@c.us'); await sleep(50);
   await ZF.triggers.rmkTick(at(25, true)); ok(rm().length === 1, 'lead respondeu: remarketing para');
+  console.log('\n6e) Conversa salva: sobrevive às 24 h e inclui o que eu enviei');
+  await wa('chat', 'Claro! Já te mando.', 'E1', '1923490200@lid', now(), true); await wa('chat', 'enviei pelo WhatsApp', 'E2', '1923490200@lid', now(), true);
+  await wa('chat', 'x'.repeat(3000), 'E3'); await wa('chat', '🔔 *BatZap · Lead pede atenção*', 'E4', '5522999705752@c.us', now(), true); await wa('chat', 'puxei assunto', 'E5', '5511900001111@c.us', now(), true); await sleep(500);
+  ok(!('5511900001111@c.us' in db.get('zf:leads')), 'conversa que eu comecei não conta como lead novo');
+  ok(!db.has('zf:h:5522999705752@c.us'), 'aviso para o dono não vira conversa');
+  ok(!store.zf_queue.length, 'fila gravada esvazia depois que o servidor confirma');
+  db.delete('zf:events'); db.delete('zf:msgs'); $('#back').click(); w.document.dispatchEvent(new w.Event('visibilitychange')); await sleep(400);
+  ok(w.document.querySelectorAll('[data-chat]').length >= 5, 'sem os eventos de 24 h, a lista continua completa');
+  w.document.querySelector('[data-chat="1923490200@lid"]').click(); await sleep(400);
+  const th = $('#thread').textContent;
+  ok(/Posso ter mais informações/.test(th) && th.includes('x'.repeat(3000)), 'da primeira mensagem à última, sem cortar texto longo');
+  ok([...w.document.querySelectorAll('#thread .b.out')].some((b) => /enviei pelo WhatsApp/.test(b.textContent)), 'mensagem enviada fora do painel aparece como minha');
+  ok(th.split('Claro! Já te mando.').length === 2, 'mensagem escrita no painel não aparece duplicada');
+  ok((await route('/api/history?chat=x', { headers: { 'x-zf-key': KEY } })).status === 400 && (await route('/api/history')).status === 401, 'histórico exige chave e conversa válida');
+  const okFetch = bgCtx.fetch; bgCtx.fetch = async () => { throw new Error('fora do ar'); };
+  await wa('chat', 'chegou com o servidor fora', 'E6'); await sleep(500);
+  ok(store.zf_queue.some((e) => e.body === 'chegou com o servidor fora'), 'servidor fora do ar: fica gravada no PC');
+  bgCtx.fetch = okFetch; await sleep(600);
+  ok(Object.values(db.get('zf:h:1923490200@lid')).filter((v) => /servidor fora/.test(v)).length === 1, 'e sobe uma vez só quando ele volta');
+  console.log('\n6f) Muitas mensagens com o painel aberto não expulsam as anteriores');
+  await wa('chat', 'antes da enxurrada', 'F0'); await sleep(3400);
+  for (let i = 0; i < 130; i++) await wa('chat', 'etapa ' + i, 'F' + (i + 1), '5511900001111@c.us', now(), true);
+  await sleep(3600);
+  ok(!db.get('zf:msgs').slice(0, 120).some((v) => /enxurrada/.test(v)) && /antes da enxurrada/.test($('#thread').textContent), 'a mensagem saiu da janela ao vivo e continua na tela');
   console.log('\n7) Despertador (aba escondida)');
   const before = tabsMsgs; await alarmFn({ name: 'zf-tick' }); ok(tabsMsgs === before + 1, 'alarme cutuca a aba do WhatsApp Web');
   console.log(`\n${pass} ok, ${fail} falha(s)`); process.exit(fail ? 1 : 0);

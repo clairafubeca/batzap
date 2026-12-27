@@ -12,7 +12,7 @@ Painel para o celular: vê as mensagens que chegam, o que os gatilhos fizeram, l
 
 ## Como funciona
 - A extensão sincroniza a cada **3 s** quando o app do celular está aberto e a cada **30 s** quando não está (poupa o plano grátis do Upstash).
-- Mensagens e eventos ficam guardados por até **24 h** (máx. 200). Comandos não executados em 5 min expiram.
+- As **conversas ficam salvas no Redis sem prazo**: recebidas e enviadas (pelo painel, pelos funis ou direto no WhatsApp). Os arquivos de áudio ficam 24 h e a aba Atividade guarda os últimos 200 eventos (24 h). Comandos não executados em 5 min expiram.
 - Tudo é protegido pela `ZF_KEY` (cabeçalho `x-zf-key`). Sem a chave, o servidor responde 401.
 
 ## Limites

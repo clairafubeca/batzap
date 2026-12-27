@@ -7,20 +7,29 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' });
   try {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
-    const all = (Array.isArray(body.events) ? body.events : []).slice(-100);
+    const all = (Array.isArray(body.events) ? body.events : []).slice(0, 200);
     const events = all.filter((e) => e && e.k !== 'tag');
     const tagged = all.filter((e) => e && e.k === 'tag' && TAG_RE.test(e.f)).map((e) => e.f);
     const state = body.state && typeof body.state === 'object' ? body.state : {};
     state.seen = Date.now();
 
     const cmds = [];
-    if (events.length) {
-      cmds.push(['LPUSH', 'zf:events', ...events.map((e) => JSON.stringify(e).slice(0, 2000))], ['LTRIM', 'zf:events', 0, 199], ['EXPIRE', 'zf:events', DAY]);
+    // listas curtas para o painel aberto acompanhar ao vivo; mensagens à parte, para não expulsarem a atividade e as confirmações
+    const msgs = events.filter((e) => e.k === 'msg' && CHAT_RE.test(e.chatId));
+    for (const e of msgs) e.body = String(e.body || '').slice(0, 4096);
+    for (const [key, list] of [['zf:events', events.filter((e) => e.k !== 'msg').map((e) => JSON.stringify(e).slice(0, 2000))], ['zf:msgs', msgs.map((e) => JSON.stringify(e))]]) {
+      if (list.length) cmds.push(['LPUSH', key, ...list], ['LTRIM', key, 0, 199], ['EXPIRE', key, DAY]);
     }
+    // histórico permanente: um hash por conversa (id da mensagem -> mensagem; reenvio não duplica) e a última mensagem de cada uma
+    const byChat = new Map();
+    for (const e of msgs) byChat.set(e.chatId, [...(byChat.get(e.chatId) || []), e]);
+    for (const [id, l] of byChat) cmds.push(['HSET', 'zf:h:' + id, ...l.flatMap((e) => [String(e.mid || 't' + e.t).slice(0, 150), JSON.stringify(e)])]);
+    const last = (l) => { const e = l.reduce((a, b) => (b.t >= a.t ? b : a)); return JSON.stringify({ ...e, body: e.body.slice(0, 200), aud: e.aud && { dur: e.aud.dur } }); };
+    if (byChat.size) cmds.push(['HSET', 'zf:chats', ...[...byChat].flatMap(([id, l]) => [id, last(l)])]);
     if (tagged.length) cmds.push(['HSET', 'zf:tags', ...tagged.flatMap((f) => [f, String(Date.now())])]);
     for (const e of events) { // métricas: 1ª mensagem de cada lead e o 1º funil que ele recebeu
       if (!CHAT_RE.test(e.chatId)) continue;
-      if (e.k === 'msg') cmds.push(['HSETNX', 'zf:leads', e.chatId, (+e.t || Date.now()) + '|' + String(e.phone || '').replace(/\D/g, '').slice(0, 20)]);
+      if (e.k === 'msg' && !e.me) cmds.push(['HSETNX', 'zf:leads', e.chatId, (+e.t || Date.now()) + '|' + String(e.phone || '').replace(/\D/g, '').slice(0, 20)]);
       if (e.k === 'job' && e.funnel) cmds.push(['HSETNX', 'zf:lf', e.chatId, String(e.funnel).slice(0, 60)]);
     }
     cmds.push(['SET', 'zf:state', JSON.stringify(state).slice(0, 20000), 'EX', DAY]);

@@ -4,9 +4,10 @@ Você mantém DOIS repositórios que funcionam juntos. Mude o mínimo, preserve 
 
 **Arquitetura**
 - `lealzap` = extensão Chrome (MV3) no WhatsApp Web. `bridge-msgs.js` (mundo MAIN, WA-JS) → `postMessage` → `remote.js` (isolado) → `background.js` (fetch) → `POST /api/sync`.
-- `funilzap` = site na Vercel + Upstash Redis. `/api/sync` (extensão), `/api/state` (painel, a cada 3 s), `/api/cmd` (painel → comandos), `/api/audio` (áudio em pedaços, 24 h). Auth: cabeçalho `x-zf-key` = `ZF_KEY`.
+- `funilzap` = site na Vercel + Upstash Redis. `/api/sync` (extensão), `/api/state` (painel, a cada 3 s), `/api/cmd` (painel → comandos), `/api/audio` (áudio em pedaços, 24 h), `/api/history` (conversas salvas).
+- Histórico permanente: `zf:h:<chatId>` (hash id da mensagem → mensagem) e `zf:chats` (última de cada conversa). `zf:msgs` e `zf:events` são só as listas curtas do ao vivo (24 h). A extensão grava a fila em `zf_queue` até o servidor confirmar. Auth: cabeçalho `x-zf-key` = `ZF_KEY`.
 - Comandos do painel: `run` (funil), `send` (texto), `toggle`, `stopall`. A extensão confirma com evento `{k:'sent', ref:<id do comando>, bad?, st?:'run'}`.
-- Evento de mensagem: `{k:'msg', chatId, name, phone, kind, body, aud?:{id,dur,peaks,err?}}`.
+- Evento de mensagem: `{k:'msg', mid, me?:1 (enviada por mim), chatId, name, phone, kind, body, aud?:{id,dur,peaks,err?}}`.
 
 **Regras invariantes (nunca quebre)**
 1. Número do lead = telefone real (`getPnLidEntry`/contato), nunca o código `@lid`; se não houver, mostrar "Número indisponível". Painel formata `+55 DD 9XXXX-XXXX` e copia com um toque.
