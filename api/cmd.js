@@ -53,7 +53,7 @@ module.exports = async (req, res) => {
       if (c.op === 'save') c.plan = planOf(b.plan);
       if (c.op === 'del') c.planId = str(b.planId, 40);
       if (c.op === 'var') c.v = str(b.v, 80).trim();
-      if (!LEAD_RE.test(c.chatId) || !(c.plan || PLAN_ID.test(c.planId || '') || c.op === 'var')) return res.status(400).json({ error: 'Follow-up inválido' });
+      if (!LEAD_RE.test(c.chatId) || !(c.plan || PLAN_ID.test(c.planId || '') || ['var', 'scan'].includes(c.op))) return res.status(400).json({ error: 'Follow-up inválido' });
       await redis([['HSET', 'zf:fq', c.id, JSON.stringify(c)]]);
       return res.status(200).json({ ok: true, id: c.id });
     }

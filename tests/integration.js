@@ -213,6 +213,12 @@ const wa = (type, body, id, chat = '1923490200@lid', t = now(), fromMe = false) 
   ZF.runner.jobs.forEach((j) => (j.state = 'done')); pl().at = Date.now() - 1; await ZF.plans.tick(); ok(started.length === ns + 1 && /Follow-up programado/.test(started[ns]), 'na hora marcada, sai pelo executor de funis');
   ZF.runner.finish(); await sleep(4000); ok(/Enviado/.test($('#box').textContent) && $('#fun').textContent === '', 'painel mostra "Enviado"');
   ok(!(data => (data || []).some((v) => /"k":"fu"/.test(v)))(db.get('zf:events')), 'não polui a aba Atividade');
+  // painel abre a tela de um lead antigo sem nome: a extensão procura na conversa e devolve
+  const call0 = ZF.bridge.call; ZF.bridge.call = async (c, ...r) => (c === 'leadMsgs' ? [{ t: 1, body: 'Ana Reis' }, { t: 9, body: 'Esposo Carlos Souza' }] : call0(c, ...r));
+  await route('/api/cmd', { method: 'POST', headers: { 'x-zf-key': KEY }, body: JSON.stringify({ type: 'fu', op: 'scan', chatId: '5511900003333@c.us', phone: '5511900003333', name: 'Ana' }) });
+  await sleep(1200);
+  const old = await (await route('/api/fu?chat=5511900003333@c.us&phone=5511900003333', { headers: { 'x-zf-key': KEY } })).json();
+  ok(old.conjuge === 'Carlos Souza', 'conversa antiga: painel recebe o cônjuge achado pela extensão (' + old.conjuge + ')'); ZF.bridge.call = call0;
   // download falha, o lead é excluído em seguida: o comando antigo não pode recriar o follow-up
   const fu = (b) => route('/api/cmd', { method: 'POST', headers: { 'x-zf-key': KEY }, body: JSON.stringify({ type: 'fu', chatId: '5511900002222@c.us', ...b }) });
   const net2 = bgCtx.fetch; let flaky = true; bgCtx.fetch = async (u, o) => { if (flaky && /api\/audio\?/.test(u)) throw new Error('caiu'); return net2(u, o); };
