@@ -55,4 +55,8 @@ const parse = (s) => {
   }
 };
 
-module.exports = { redis, guard, parse, TAG_RE, CHAT_RE };
+// Arquivo enviado em pedaços por /api/audio (áudio do lead ou mídia de um follow-up).
+const FILE_RE = /^[a-f0-9]{16,64}$/;
+const MAX_PARTS = 75; // ~16 MB
+
+module.exports = { redis, guard, parse, TAG_RE, CHAT_RE, FILE_RE, MAX_PARTS };

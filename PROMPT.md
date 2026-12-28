@@ -19,6 +19,9 @@ Você mantém DOIS repositórios que funcionam juntos. Mude o mínimo, preserve 
    - Lembrete de entrega: ao agendar o pedido, o painel grava em `zf:later` (zset, `/api/cmd` tipo `later`) uma mensagem para as 9h da véspera (ou 8h do dia). O `/api/sync` entrega como `send` quando vence.
    - Remarketing (`triggers.js`, `rmkTick`): quem terminou um funil e não respondeu recebe as mensagens de `cfg.rmk.steps` (horas contadas do fim do funil, texto ou funil), 1 envio por minuto, das 9h às 20h. A sequência para quando o lead responde ou ganha uma etiqueta de avanço. Cada envio põe a etiqueta "Remarketing N", e `state.rmk` mostra no painel quantos leads estão na fila.
    - "Preço?" no começo da conversa: quando um gatilho vai disparar, a extensão responde na hora "Só um instante {nome}, já irei enviar os valores…" (`triggers.js`, `QUICK`), em paralelo ao funil.
+   - Funil, espera por resposta: `step.nudges` (`{n, u, type, text, media}`) são os follow-ups enviados em silêncio; sem o campo vale o antigo `step.nudge` com "?" (`runner.nudgesOf`).
+   - Follow-ups programados por lead: a extensão (`plans.js`, `zf_plans`) é a dona. O painel manda `/api/cmd` tipo `fu` (`op`: save, del, var), que fica em `zf:fq` até a extensão confirmar em `acks`; ela devolve o estado do lead no evento `{k:'fu'}`, guardado em `zf:fu` e lido por `/api/fu`. Arquivos sobem por `/api/audio` com `keep` (3 dias) e são apagados na confirmação.
+   - `{conjuge}`: lido por `vars.js` (`tests/conjuge.js` tem as frases). Nome editado à mão nunca é trocado sozinho.
 4. Mensagens do lead vão ao servidor na hora (`flushSoon`); o alarme de 30 s do `background.js` garante sincronização com a aba escondida.
 5. Design: mobile-first, limpo, tokens únicos, sem emoji/gradiente/brilho, claro+escuro, alvos ≥44 px.
 

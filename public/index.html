@@ -137,6 +137,20 @@ button.ss{text-align:right}
 .tag::after{content:"";position:absolute;inset:-6px 0}.tag.rm{color:var(--bad)}.tag.add{background:none;color:var(--t2)}
 .tags input{flex:none;width:160px;height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--t3);background:var(--card);outline:0;font-size:13px}
 .lt{display:inline-block;height:20px;padding:0 8px;margin:4px 4px 0 0;border-radius:10px;background:var(--raise);font-size:11px;line-height:20px;color:var(--t2)}
+/* follow-up */
+.ib{position:relative}.bdg{position:absolute;top:4px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--acc);color:var(--on);font:500 11px/16px var(--mono);text-align:center}.bdg:empty{display:none}
+.gt{font-size:13px;line-height:20px;color:var(--t2);margin:20px 0 -8px;padding:0 4px}
+.row .open{flex:1;min-width:0;text-align:left;min-height:44px}.row .open .sub.bad{color:var(--bad)}
+.fbar{display:flex;align-items:center;gap:4px;margin:-8px 0 0 -12px}.fbar h2{flex:1}
+.f1{display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:16px;color:var(--t2);margin-top:16px}
+.f1 input,.stp textarea,.cj input{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--hair);background:var(--card);outline:0;font-size:16px;line-height:22px;color:var(--t1)}.stp textarea{resize:none;max-height:240px;display:block}
+.f1 input:focus,.stp textarea:focus,.cj input:focus{border-color:var(--t3)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips .tag{color:var(--t2)}
+.stp{padding:12px 16px 16px}.stp .hd{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:500}.stp .hd span{flex:1}
+.pick{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;margin-bottom:8px;border-radius:10px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--hair);cursor:pointer;color:var(--t2)}.pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pick input{position:absolute;opacity:0;width:1px;height:1px}.pick:focus-within{outline:2px solid var(--acc)}
+.wt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2);padding:12px 16px 0}.wt input{width:72px;height:44px;text-align:center;border-radius:10px;border:1px solid var(--hair);background:var(--card);font-size:16px}
+.add4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.add4 button{height:60px;border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--hair);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;line-height:16px;color:var(--t2)}
+.cj{padding:12px 16px 16px}.cj .sub{white-space:normal;margin-bottom:8px}.foot{margin-top:20px}
 /* vendas */
 .per{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--raise);margin-bottom:16px}
 .per button{flex:1;height:32px;border-radius:8px;font-size:13px;line-height:20px;color:var(--t2);transition:background-color .15s var(--ease),color .15s var(--ease)}
@@ -186,6 +200,12 @@ button.ss{text-align:right}
 <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
 <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><rect width="18" height="16" x="3" y="4" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="m21 16-5-5L7 20"/></symbol>
+<symbol id="i-vid" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3z"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
 </svg>
 
@@ -204,6 +224,7 @@ button.ss{text-align:right}
     <div class="av" id="cav"></div>
     <div class="t"><b id="cname"></b><span class="sub" id="csub"></span></div>
     <button class="ib" id="cp" aria-label="Copiar número" hidden><svg class="i"><use href="#i-copy"/></svg></button>
+    <button class="ib" id="fu" aria-label="Follow-up"><svg class="i"><use href="#i-clock"/></svg><span class="bdg" id="fun"></span></button>
     <button class="ib" id="hy" aria-label="Agendar pedido"><svg class="i"><use href="#i-box"/></svg></button>
   </div></div>
   <div class="tags" id="ctags" aria-label="Etiquetas"></div>
@@ -258,7 +279,7 @@ const label = (c) => c.name || fmtPhone(c.phone) || 'Número indisponível';
 const ini = (c) => { const ch = (c.name || '').trim()[0] || ''; return /\p{L}/u.test(ch) ? ch.toUpperCase() : '#'; };
 const KL = { image: 'Imagem', video: 'Vídeo', ptt: 'Áudio', audio: 'Áudio', document: 'Documento', sticker: 'Figurinha', location: 'Localização', vcard: 'Contato', multi_vcard: 'Contatos' };
 const AUD = ['ptt', 'audio'];
-const NEED = '2.14.0';
+const NEED = '2.15.0';
 const vOld = (v) => { const a = String(v || '0').split('.').map(Number), b = NEED.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== b[i]) return (a[i] || 0) < b[i]; } return false; };
 const fmtClock = (s) => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const online = () => { const s = data && data.state; return !!(s && data.now - s.seen < 120000); };
@@ -295,7 +316,7 @@ function render() {
   const jobs = (s && s.jobs) || [];
   let h = '';
   const old = data && online() && s && vOld(s.v);
-  if (old) h += `<div class="note">A extensão no PC está na versão ${esc(s.v || 'antiga')}. As conversas só ficam salvas por completo na ${NEED}: atualize e recarregue o WhatsApp Web.</div>`;
+  if (old) h += `<div class="note">A extensão no PC está na versão ${esc(s.v || 'antiga')}. Atualize para a ${NEED} e recarregue o WhatsApp Web para usar os follow-ups programados.</div>`;
   if (data && !online()) h += `<div class="note">${s ? 'O PC está sem sinal há ' + ago(s.seen) + '. O Chrome pode estar fechado ou com a aba em segundo plano.' : 'Aguardando a extensão conectar.'}</div>`;
   if (s && tab !== 'vendas' && tab !== 'metr') {
     h += `<div class="card"><div class="row"><div class="t"><b>Gatilhos automáticos</b><div class="sub">${s.triggers ? 'Ligados, respondendo sozinho' : 'Desligados'}${s.rmk ? ` · ${s.rmk} em remarketing` : ''}</div></div><button class="sw" id="sw" role="switch" aria-checked="${!!s.triggers}" aria-label="Gatilhos automáticos"></button></div>`;
@@ -515,7 +536,7 @@ async function loadThread(id, force) {
 function openChat(id, fromPop) {
   const c = chats().find((x) => x.chatId === id); if (!c) return;
   openId = id; openName = c.name || ''; openPhone = c.phone || ''; lastThread = ''; rmTag = null;
-  thread = []; loadThread(id, true);
+  thread = []; loadThread(id, true); fu = { plans: [], conjuge: '', pending: [] }; paintFuBadge(); loadFu();
   fillHead(c);
   $('#msg').value = ''; grow(); $('#go').disabled = true;
   $('#chat').classList.add('on'); fit();
@@ -630,9 +651,97 @@ function drawSheet(fs) {
   if (no) no.onclick = () => { pick = null; drawSheet(fs); };
   if (go) go.onclick = () => { const f = fs.find((x) => x.id === pick); closeSheet(); queue({ kind: 'funnel', fid: f.id, text: f.name }); };
 }
-function closeSheet() { $('#sheet').classList.remove('on'); pick = null; }
-$('#sheet').onclick = (e) => e.target.id === 'sheet' && closeSheet();
+function closeSheet() { fuOpen = false; draft = null; $('#sheet').classList.remove('on'); pick = null; }
+$('#sheet').onclick = (e) => { if (e.target.id !== 'sheet') return; if (draft && draft.dirty && !confirm('Descartar este follow-up?')) return; closeSheet(); };
 $('#fz').onclick = openSheet;
+
+/* ---------- follow-ups programados: quem guarda e envia é a extensão; daqui vão comandos que esperam o PC ---------- */
+let fu = { plans: [], conjuge: '', pending: [] }, fuOpen = false, draft = null, lastFu = '';
+const uid = () => [...crypto.getRandomValues(new Uint8Array(8))].map((x) => x.toString(16).padStart(2, '0')).join('');
+const FT = { text: ['chat', 'Mensagem'], image: ['img', 'Imagem', 'image/*'], video: ['vid', 'Vídeo', 'video/*'], audio: ['mic', 'Áudio', 'audio/*'] };
+const FST = { on: 'Programado', sending: 'Enviando', done: 'Enviado', replied: 'Cancelado: o lead respondeu', late: 'Não enviado: o PC estava desligado', paused: 'Pausado pelo backup: abra e salve', error: 'Não enviado', optout: 'Cancelado: não contactar', wait: 'Esperando o PC receber' };
+const KEYSF = [['{nome}', '{nome}'], ['{saudacao}', '{saudacao}'], ['{conjuge}', '{conjuge|essa pessoa}']];
+const fuCmd = (x) => api('/api/cmd', { type: 'fu', chatId: openId, phone: openPhone, name: openName, ...x });
+function fuNow() { // o que a extensão já tem + o que ainda está na fila
+  const m = new Map(fu.plans.map((p) => [p.id, p])); let conjuge = fu.conjuge;
+  for (const c of fu.pending) { if (c.op === 'save') m.set(c.plan.id, { ...c.plan, st: 'wait', steps: c.plan.steps.map((s) => ({ ...s, file: s.up ? s.up.name : ((m.get(c.plan.id) || { steps: [] }).steps.find((x) => x.id === s.id) || {}).file })) }); if (c.op === 'del') m.delete(c.planId); if (c.op === 'var') conjuge = c.v; }
+  return { conjuge, plans: [...m.values()].sort((a, b) => a.at - b.at) };
+}
+const isNext = (p) => p.st !== 'done' && p.st !== 'replied';
+function paintFuBadge() { const n = fuNow().plans.filter((p) => ['on', 'wait'].includes(p.st)).length; $('#fun').textContent = n || ''; $('#fu').setAttribute('aria-label', 'Follow-up' + (n ? `: ${n} programado${n === 1 ? '' : 's'}` : '')); }
+async function loadFu() {
+  const id = openId;
+  try { const r = await api(`/api/fu?chat=${encodeURIComponent(id)}&phone=${digits(openPhone)}`); if (openId !== id) return; fu = r; } catch (e) { if (fuOpen) toast(e.message); return; }
+  paintFuBadge(); if (fuOpen && !draft) drawFu();
+}
+const whenF = (t) => new Date(t).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+function drawFu(force) {
+  const a = document.activeElement; if (!force && a && a.id === 'cj') return; // não apaga o que está sendo digitado
+  const d = fuNow(), next = d.plans.filter(isNext), past = d.plans.filter((p) => !isNext(p)).reverse().slice(0, 5), old = data && data.state && vOld(data.state.v);
+  const rowF = (p) => { const s = p.steps[0], bad = ['error', 'late', 'optout'].includes(p.st); return `<div class="row">${ic(FT[s.type][0])}<button class="open" data-ed="${esc(p.id)}"><b>${esc(whenF(p.at))}</b><div class="sub">${esc(s.text || s.file || FT[s.type][1])}${p.steps.length > 1 ? ` · mais ${p.steps.length - 1}` : ''}</div><div class="sub${bad ? ' bad' : ''}" style="white-space:normal">${esc(p.st === 'error' && p.err ? 'Não enviado: ' + p.err : FST[p.st])}</div></button><button class="ib" data-del="${esc(p.id)}" aria-label="Excluir follow-up">${ic('trash')}</button></div>`; };
+  const html = `<h2>Follow-up</h2><div class="sub">${esc(label({ name: openName, phone: openPhone }))}</div>${old ? `<div class="note" style="padding:12px 0 0">Atualize a extensão no PC para a ${NEED} para programar por aqui.</div>` : `<div class="card"><button class="row" id="fnew" style="color:var(--acc)">${ic('plus')}<b>Programar follow-up</b></button></div>`}
+${next.length ? `<div class="gt">Próximos</div><div class="card">${next.map(rowF).join('')}</div>` : ''}${past.length ? `<div class="gt">Últimos</div><div class="card">${past.map(rowF).join('')}</div>` : ''}
+<div class="gt">Dados do lead</div><div class="card cj"><b style="font-weight:500">Cônjuge</b><div class="sub">Lido na conversa. Vira {conjuge} nas mensagens, só o primeiro nome.</div><input id="cj" maxlength="80" placeholder="Não encontrado" aria-label="Nome do cônjuge" autocomplete="off" enterkeyhint="done" value="${esc(d.conjuge)}"></div>`;
+  if (html === lastFu && !force) return;
+  lastFu = html; $('#box').innerHTML = html;
+  const nw = $('#fnew'); if (nw) nw.onclick = () => editFu({ id: uid(), at: Date.now() + 3600000, stopOnReply: true, isNew: true, steps: [{ id: uid(), type: 'text', text: '', delay: 3 }] });
+  document.querySelectorAll('#box [data-ed]').forEach((b) => (b.onclick = () => { const p = d.plans.find((x) => x.id === b.dataset.ed); if (['sending', 'done'].includes(p.st)) return toast('Este já foi enviado'); if (p.st === 'wait') return toast('Espere o PC receber para editar'); if (!old) editFu(structuredClone(p)); }));
+  document.querySelectorAll('#box [data-del]').forEach((b) => (b.onclick = async () => { const p = d.plans.find((x) => x.id === b.dataset.del); if (isNext(p) && !confirm('Excluir este follow-up? Ele não será enviado.')) return; try { await fuCmd({ op: 'del', planId: p.id }); await loadFu(); } catch (e) { toast(e.message); } }));
+  const cj = $('#cj');
+  cj.onkeydown = (e) => { if (e.key === 'Enter') cj.blur(); };
+  cj.onchange = async () => { try { await fuCmd({ op: 'var', v: cj.value }); toast(cj.value.trim() ? 'Nome salvo' : 'Nome apagado'); cj.blur(); await loadFu(); } catch (e) { toast(e.message); } };
+}
+function editFu(p) { draft = p; drawDraft(); $('#box').scrollTop = 0; }
+const localDT = (t) => new Date(t - new Date(t).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+function drawDraft() {
+  const p = draft, at9 = (d) => { const x = new Date(); x.setDate(x.getDate() + d); return x.setHours(9, 0, 0, 0); };
+  const quick = [['30 min', () => Date.now() + 18e5], ['1 h', () => Date.now() + 36e5], ['3 h', () => Date.now() + 108e5], ['Amanhã 9h', () => at9(1)], ['3 dias', () => at9(3)], ['7 dias', () => at9(7)]];
+  $('#box').innerHTML = `<div class="fbar"><button class="ib" id="fbk" aria-label="Voltar">${ic('back')}</button><h2>${p.isNew ? 'Novo follow-up' : 'Editar follow-up'}</h2></div>
+<label class="f1">Quando<input id="fat" type="datetime-local"></label><div class="sub" id="fpt"></div><div class="chips">${quick.map((q, i) => `<button class="tag" data-q="${i}">${q[0]}</button>`).join('')}</div>
+<div class="card"><div class="row"><div class="t"><b>Cancelar se ele responder antes</b></div><button class="sw" id="fst" role="switch" aria-checked="${!!p.stopOnReply}" aria-label="Cancelar se ele responder antes"></button></div></div>
+<div class="gt">Mensagens</div>${p.steps.map((s, i) => { const [ico, lb, acc] = FT[s.type], f = s.blob ? s.blob.name : s.file; return `<div class="card">${i ? `<label class="wt">Aguardar <input type="number" min="0" max="900" inputmode="numeric" data-w="${i - 1}" value="${p.steps[i - 1].delay}"> segundos</label>` : ''}<div class="stp"><div class="hd">${ic(ico)}<span>${lb}</span>${p.steps.length > 1 ? `<button class="ib" data-rm="${i}" aria-label="Remover">${ic('trash')}</button>` : ''}</div>${acc ? `<label class="pick">${ic(f ? ico : 'plus')}<span>${esc(f || 'Escolher arquivo')}</span><input type="file" accept="${acc}" data-file="${i}"></label>` : ''}${s.type === 'audio' ? '' : `<textarea rows="${acc ? 1 : 3}" maxlength="4096" data-t="${i}" placeholder="${acc ? 'Legenda (opcional)' : 'Escreva a mensagem'}" aria-label="${acc ? 'Legenda' : 'Texto'} da mensagem ${i + 1}">${esc(s.text)}</textarea><div class="chips">${KEYSF.map(([k, ins]) => `<button class="tag" data-k="${esc(ins)}" data-i="${i}">${k}</button>`).join('')}</div>`}</div></div>`; }).join('')}
+<div class="add4">${Object.entries(FT).map(([t, [ico, lb]]) => `<button data-add="${t}">${ic(ico)}${lb}</button>`).join('')}</div>
+<div class="sub" style="white-space:normal;margin-top:12px">Em {conjuge|essa pessoa}, o texto depois da barra é usado quando não há nome.</div>
+<button class="btn pri wide foot" id="fok">${p.isNew ? 'Programar' : 'Salvar'}</button>`;
+  const all = (s, f) => document.querySelectorAll('#box ' + s).forEach(f), dirty = () => (p.dirty = true);
+  const setAt = (t) => { p.at = t; $('#fat').value = localDT(t); $('#fpt').textContent = /^351\d{9}$/.test(digits(openPhone)) ? 'Em Portugal: ' + new Date(t).toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon', weekday: 'short', hour: '2-digit', minute: '2-digit' }) : 'No horário deste aparelho'; };
+  setAt(p.at);
+  $('#fat').onchange = (e) => { const t = new Date(e.target.value).getTime(); if (t) { setAt(t); dirty(); } };
+  all('[data-q]', (b) => (b.onclick = () => { setAt(quick[b.dataset.q][1]()); dirty(); }));
+  $('#fst').onclick = (e) => { p.stopOnReply = !p.stopOnReply; e.currentTarget.setAttribute('aria-checked', p.stopOnReply); dirty(); };
+  const fitT = (t) => { t.style.height = 'auto'; t.style.height = Math.min(240, t.scrollHeight + 2) + 'px'; };
+  all('[data-t]', (t) => { fitT(t); t.oninput = () => { p.steps[t.dataset.t].text = t.value; fitT(t); dirty(); }; });
+  all('[data-k]', (b) => (b.onclick = () => { const t = $(`#box [data-t="${b.dataset.i}"]`); t.setRangeText(b.dataset.k, t.selectionStart, t.selectionEnd, 'end'); t.focus(); t.oninput(); }));
+  all('[data-w]', (i) => (i.oninput = () => { p.steps[i.dataset.w].delay = Math.min(900, Math.max(0, +i.value || 0)); dirty(); }));
+  all('[data-file]', (i) => (i.onchange = () => { const f = i.files[0]; if (!f) return; if (f.size > 16e6) return toast('Arquivo muito grande (máximo 16 MB)'); Object.assign(p.steps[i.dataset.file], { blob: f, up: null }); dirty(); drawDraft(); }));
+  all('[data-rm]', (b) => (b.onclick = () => { p.steps.splice(b.dataset.rm, 1); dirty(); drawDraft(); }));
+  all('[data-add]', (b) => (b.onclick = () => { if (p.steps.length >= 20) return toast('No máximo 20 mensagens'); p.steps.push({ id: uid(), type: b.dataset.add, text: '', delay: 3 }); dirty(); drawDraft(); }));
+  $('#fbk').onclick = () => { if (p.dirty && !confirm('Descartar este follow-up?')) return; draft = null; drawFu(true); };
+  $('#fok').onclick = saveFu;
+}
+async function upload(f, onPart) { // em pedaços, pelo mesmo caminho dos áudios
+  const id = uid() + uid(), CH = 225000, n = Math.ceil(f.size / CH); // múltiplo de 3: os pedaços em base64 se juntam sem emendas
+  for (let i = 0; i < n; i++) {
+    const u8 = new Uint8Array(await f.slice(i * CH, (i + 1) * CH).arrayBuffer()); let s = '';
+    for (let j = 0; j < u8.length; j += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(j, j + 0x8000));
+    await api('/api/audio', { id, i, n, keep: 1, b64: btoa(s) });
+    onPart((i + 1) / n);
+  }
+  return { id, n, name: f.name, mime: f.type };
+}
+async function saveFu() {
+  const p = draft, ok = $('#fok'), i = p.steps.findIndex((s) => (s.type === 'text' ? !s.text.trim() : !s.blob && !s.file));
+  if (i >= 0) return toast(p.steps[i].type === 'text' ? `A mensagem ${i + 1} está vazia` : `Escolha o arquivo da mensagem ${i + 1}`);
+  if (p.at <= Date.now()) return toast('Escolha um horário que ainda não passou');
+  const text = ok.textContent, chat = openId; ok.disabled = true;
+  try {
+    for (const s of p.steps) if (s.blob && !s.up) s.up = await upload(s.blob, (x) => (ok.textContent = `Enviando arquivo ${Math.round(x * 100)}%`));
+    if (draft !== p || openId !== chat) return; // fechou no meio
+    await fuCmd({ op: 'save', plan: { id: p.id, at: p.at, stopOnReply: p.stopOnReply, steps: p.steps.map(({ id, type, text, delay, up }) => ({ id, type, text, delay, up })) } });
+    draft = null; toast('Programado: ' + whenF(p.at)); lastFu = ''; await loadFu(); if (fuOpen) drawFu(true);
+  } catch (e) { toast('Falhou: ' + e.message); ok.textContent = text; ok.disabled = false; }
+}
+$('#fu').onclick = () => { fuOpen = true; draft = null; drawFu(true); $('#sheet').classList.add('on'); loadFu(); };
 
 /* ---------- pedido COD na Hyppe ---------- */
 const hy = (p, body) => api('/api/hyppe?p=' + p, body);
@@ -757,7 +866,7 @@ async function poll() {
   const m = new Map(); // a janela ao vivo é curta: acumula o que já chegou com o painel aberto
   for (const e of [...recent, ...((data && data.events) || []).filter((x) => x.k === 'msg')]) m.set(e.chatId + (e.mid || e.t), e);
   recent = [...m.values()];
-  if (openId) { renderHead(); if (data) renderThread(); } else if (document.activeElement && document.activeElement.id === 'pid') renderHead(); else render(); // não apaga o ID sendo digitado
+  if (openId) { renderHead(); if (data) renderThread(); if (fuOpen) loadFu(); } else if (document.activeElement && document.activeElement.id === 'pid') renderHead(); else render(); // não apaga o ID sendo digitado
 }
 async function loadRecent() {
   if (!KEY) return;

@@ -1,5 +1,5 @@
 // Chamado pela EXTENSÃO: envia eventos + estado e recebe os comandos pendentes do celular.
-const { redis, guard, parse, TAG_RE, CHAT_RE } = require('./_lib');
+const { redis, guard, parse, TAG_RE, CHAT_RE, FILE_RE, MAX_PARTS } = require('./_lib');
 const DAY = 86400;
 
 // Despertador: enquanto o PC e o WhatsApp Web estão vivos, avisa o vigia externo (Healthchecks.io). Se o aviso parar, ele toca o celular.
@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
   try {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const all = (Array.isArray(body.events) ? body.events : []).slice(0, 200);
-    const events = all.filter((e) => e && e.k !== 'tag');
+    const events = all.filter((e) => e && e.k !== 'tag' && e.k !== 'fu');
     const tagged = all.filter((e) => e && e.k === 'tag' && TAG_RE.test(e.f)).map((e) => e.f);
     const state = body.state && typeof body.state === 'object' ? body.state : {};
     state.seen = Date.now();
@@ -40,6 +40,16 @@ module.exports = async (req, res) => {
       if (e.k === 'msg' && !e.me) cmds.push(['HSETNX', 'zf:leads', e.chatId, (+e.t || Date.now()) + '|' + String(e.phone || '').replace(/\D/g, '').slice(0, 20)]);
       if (e.k === 'job' && e.funnel) cmds.push(['HSETNX', 'zf:lf', e.chatId, String(e.funnel).slice(0, 60)]);
     }
+    // follow-ups programados: o estado de cada lead vem da extensão; os comandos do painel ficam em zf:fq até ela confirmar (acks)
+    for (const e of all) if (e && e.k === 'fu' && CHAT_RE.test(e.chatId)) {
+      const v = JSON.stringify(e), p = String(e.phone || '').replace(/\D/g, '').slice(0, 20);
+      cmds.push(['HSET', 'zf:fu', e.chatId, v, ...(p ? ['p:' + p, v] : [])]);
+    }
+    for (const a of (Array.isArray(body.acks) ? body.acks : []).slice(0, 100)) {
+      cmds.push(['HDEL', 'zf:fq', String(a && a.id)]);
+      for (const f of (a && a.files) || []) if (FILE_RE.test(f.id)) cmds.push(['DEL', ...Array.from({ length: Math.min(MAX_PARTS, f.n | 0) || 1 }, (_, i) => `zf:aud:${f.id}:${i}`)]);
+    }
+    const fq = cmds.push(['HVALS', 'zf:fq']) - 1;
     cmds.push(['SET', 'zf:state', JSON.stringify(state).slice(0, 20000), 'EX', DAY]);
     cmds.push(['EXISTS', 'zf:phone']);
     cmds.push(['LPOP', 'zf:cmds', 50]); // pega e apaga todos os comandos pendentes de uma vez
@@ -50,7 +60,8 @@ module.exports = async (req, res) => {
     const phone = out[out.length - 5] === 1;
     const raw = (out[out.length - 4] || []).map(parse).filter(Boolean);
     const due = (out[out.length - 3] || []).map(parse).filter(Boolean).map((c) => Object.assign(c, { t: now })); // t = agora: a extensão descarta comando com mais de 5 min
-    res.status(200).json({ phone, commands: raw.concat(due), tags: out[out.length - 1] || [] });
+    const fu = (out[fq] || []).map(parse).filter(Boolean).sort((a, b) => a.t - b.t);
+    res.status(200).json({ phone, commands: raw.concat(due), fu, tags: out[out.length - 1] || [] });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }

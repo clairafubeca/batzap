@@ -21,6 +21,8 @@ function rcmd(c) { const [op, k, ...a] = c; const o = String(op).toUpperCase();
   if (o === 'HSET') { const h = db.get(k) || {}; for (let i = 0; i < a.length; i += 2) h[a[i]] = a[i + 1]; db.set(k, h); return 1; }
   if (o === 'HDEL') { const h = db.get(k) || {}; a.forEach((f) => delete h[f]); db.set(k, h); return 1; }
   if (o === 'HVALS') return Object.values(db.get(k) || {});
+  if (o === 'HMGET') { const h = db.get(k) || {}; return a.map((f) => (f in h ? h[f] : null)); }
+  if (o === 'DEL') { [k, ...a].forEach((x) => db.delete(x)); return 1; }
   if (o === 'HKEYS') return Object.keys(db.get(k) || {});
   if (o === 'LPOP') { const l = db.get(k) || []; const n = Number(a[0] || 1); const out = l.splice(0, n); db.set(k, l); return out.length ? out : null; }
   throw new Error('comando não suportado: ' + o); }
@@ -29,7 +31,7 @@ let pings = 0;
 global.fetch = async (url, opt = {}) => { if (url === 'https://hc.fake/x') { pings++; throw new Error('vigia fora do ar'); } if (String(url).startsWith('https://redis.fake')) { const cmds = JSON.parse(opt.body); const res = cmds.map((c) => ({ result: rcmd(c) })); return { ok: true, json: async () => res }; } return realFetch(url, opt); };
 
 /* ---------- APIs reais ---------- */
-const H = { sync: require(SITE + '/api/sync.js'), state: require(SITE + '/api/state.js'), audio: require(SITE + '/api/audio.js'), cmd: require(SITE + '/api/cmd.js'), history: require(SITE + '/api/history.js') };
+const H = { sync: require(SITE + '/api/sync.js'), state: require(SITE + '/api/state.js'), audio: require(SITE + '/api/audio.js'), cmd: require(SITE + '/api/cmd.js'), history: require(SITE + '/api/history.js'), fu: require(SITE + '/api/fu.js') };
 async function route(url, opt = {}) {
   const u = new URL(url, BASE), name = u.pathname.replace('/api/', '');
   const hdr = Object.fromEntries(Object.entries(opt.headers || {}).map(([k, v]) => [k.toLowerCase(), v]));
@@ -52,6 +54,7 @@ const chrome = { runtime: { getManifest: () => JSON.parse(fs.readFileSync(EXT + 
     sendMessage: (m) => new Promise((res) => bgListener(m, {}, res)) },
   storage: { local: { get: async (k) => { const o = {}; (k === null ? Object.keys(store) : [].concat(k)).forEach((x) => { if (store[x] !== undefined) o[x] = JSON.parse(JSON.stringify(store[x])); }); return o; }, set: async (o) => Object.assign(store, JSON.parse(JSON.stringify(o))) } } };
 const listeners = []; const win = { addEventListener: (n, f) => n === 'message' && listeners.push(f), postMessage: (data) => setTimeout(() => listeners.forEach((f) => f({ source: win, data })), 0) }; win.window = win;
+const leadMsgs = [], files = [];
 const handlers = {}, started = [], sentToWA = [], lastMine = new Set();
 const WPP = { isReady: true, loader: { isLoggedIn: true }, on: (ev, fn) => (handlers[ev] = fn),
   contact: { get: () => ({ pushname: 'Herculano' }), getPnLidEntry: async (r) => ({ phoneNumber: { id: /5511/.test(String(r)) ? '5511988887777' : '5553999991234' } }) },
@@ -60,8 +63,8 @@ class FakeBuf { constructor(d) { this.duration = d; this.d = new Float32Array(Ma
 class AC { async decodeAudioData() { return new FakeBuf(7.4); } close() {} }
 class OAC { constructor(c, len, rate) { this.len = len; this.destination = {}; } createBufferSource() { return { connect() {}, start() {} }; } async startRendering() { return { getChannelData: () => new Float32Array(this.len).fill(0.1) }; } }
 const ZF = { diag: {}, ctx: { ready: true, injected: true }, store: { uid: () => Math.random().toString(36).slice(2, 9) },
-  bridge: { call: async (op, p) => { if (op === 'lastIsMine') return lastMine.has(p.chatId); sentToWA.push({ op, ...p }); return {}; } },
-  runner: { jobs: [], _cb: [], onChange(f) { this._cb.push(f); }, isBusy: () => false, validate: () => null, stop() {}, fill: (t, x) => t.replace('{nome}', x.given),
+  bridge: { call: async (op, p) => { if (op === 'lastIsMine') return lastMine.has(p.chatId); if (op === 'leadMsgs') return leadMsgs; sentToWA.push({ op, ...p }); return {}; } },
+  runner: { jobs: [], _cb: [], onChange(f) { this._cb.push(f); }, isBusy: () => false, validate: () => null, stop() {}, dismiss() {}, fill: (t, x) => t.replace('{nome}', x.given),
     start(f, t) { started.push(f.name + ' -> ' + (t.phone || t.id)); const job = { id: 'j' + started.length, target: t, funnelName: f.name, state: 'running', status: 'enviando', done: 0, total: f.steps.length }; this.jobs.push(job); ZF.triggers.markEntered(t, f.id); this._cb.forEach((c) => c()); this.job = job; return job; },
     finish() { const j = this.job; j.state = 'done'; j.done = j.total; this._cb.forEach((c) => c()); } } };
 const common = { console, clearTimeout, setInterval, clearInterval, Date, Math, JSON, Promise, Blob, Uint8Array, DataView, ArrayBuffer, Float32Array, btoa, atob, structuredClone, crypto: require('crypto').webcrypto };
@@ -70,13 +73,17 @@ vm.runInContext(fs.readFileSync(EXT + '/src/bridge-msgs.js', 'utf8'), main);
 const iso = vm.createContext(Object.assign({}, common, { window: win, self: { ZF }, chrome, setTimeout: (fn, ms) => setTimeout(fn, ms === 4000 ? 40 : ms) }));
 ZF.runner.getMsg = null;
 vm.runInContext(fs.readFileSync(EXT + '/src/triggers.js', 'utf8'), iso);
+ZF.followup = { has: (id, phone) => ZF.plans.has(id, phone), optout: () => false, stopOf: () => 'replied' };
+ZF.media = { attach: async (type, blob, name) => { files.push({ type, name, mime: blob.type, bytes: Buffer.from(await blob.arrayBuffer()) }); return { id: 'm' + files.length, name }; } };
+vm.runInContext(fs.readFileSync(EXT + '/src/vars.js', 'utf8'), iso);
+vm.runInContext(fs.readFileSync(EXT + '/src/plans.js', 'utf8'), iso);
 vm.runInContext(fs.readFileSync(EXT + '/src/alerts.js', 'utf8'), iso);
 vm.runInContext(fs.readFileSync(EXT + '/src/remote.js', 'utf8'), iso);
 
 /* ---------- Painel real (jsdom) ---------- */
 const html = fs.readFileSync(SITE + '/public/index.html', 'utf8');
 const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: BASE + '/#k=' + KEY, beforeParse(w) {
-  w.fetch = (u, o) => route(u, o); w.URL.createObjectURL = (b) => { w.__blobSize = b.size; return 'blob:x'; }; w.matchMedia = () => ({ matches: false });
+  w.fetch = (u, o) => route(u, o); w.URL.createObjectURL = (b) => { w.__blobSize = b.size; return 'blob:x'; }; w.matchMedia = () => ({ matches: false }); w.structuredClone = structuredClone; w.confirm = () => true; w.File.prototype.arrayBuffer = w.Blob.prototype.arrayBuffer = function () { return new Promise((r) => { const f = new w.FileReader(); f.onload = () => r(f.result); f.readAsArrayBuffer(this); }); };
   w.__played = []; w.Audio = class { constructor(u) { this.paused = true; this.currentTime = 0; this.duration = 7.4; this.l = {}; } addEventListener(n, f) { (this.l[n] = this.l[n] || []).push(f); } emit(n) { (this.l[n] || []).forEach((f) => f()); } pause() { this.paused = true; this.emit('pause'); } async play() { this.paused = false; w.__played.push(1); this.emit('play'); this.currentTime = 3.7; this.emit('timeupdate'); } };
   w.navigator.clipboard = { writeText: async (t) => (w.__copied = t) }; w.addEventListener('error', (e) => console.log('  ERRO NA PÁGINA:', e.message)); } });
 const w = dom.window, $ = (s) => w.document.querySelector(s);
@@ -183,6 +190,38 @@ const wa = (type, body, id, chat = '1923490200@lid', t = now(), fromMe = false) 
   for (let i = 0; i < 130; i++) await wa('chat', 'etapa ' + i, 'F' + (i + 1), '5511900001111@c.us', now(), true);
   await sleep(3600);
   ok(!db.get('zf:msgs').slice(0, 120).some((v) => /enxurrada/.test(v)) && /antes da enxurrada/.test($('#thread').textContent), 'a mensagem saiu da janela ao vivo e continua na tela');
+  console.log('\n6g) Follow-up programado no painel com texto e vídeo → extensão → situação de volta');
+  $('#back').click(); await sleep(50); w.document.querySelector('[data-chat="1923490200@lid"]').click(); await sleep(300);
+  $('#fu').click(); await sleep(200); $('#fnew').click();
+  $('#box [data-t="0"]').value = 'Oi {nome}, tudo bem com {conjuge|ele}?'; $('#box [data-t="0"]').oninput();
+  $('#box [data-add="video"]').click(); $('#fok').click(); await sleep(50);
+  ok(!db.has('zf:fq') || !Object.keys(db.get('zf:fq')).length, 'vídeo sem arquivo: não deixa programar (' + $('#toast').textContent + ')');
+  const raw = Buffer.alloc(500000).map((_, i) => i % 251), vid = new w.File([new w.Uint8Array(raw)], 'video.mp4', { type: 'video/mp4' }), fi = $('#box [data-file="1"]');
+  Object.defineProperty(fi, 'files', { value: [vid] }); fi.onchange(); ok($('#box [data-t="0"]').value.startsWith('Oi {nome}'), 'escolher o arquivo não apaga o texto');
+  const net = bgCtx.fetch; let pc = false; bgCtx.fetch = async (...x) => { if (!pc) throw new Error('PC desligado'); return net(...x); };
+  $('#fok').click(); await sleep(900);
+  ok(/Esperando o PC receber/.test($('#box').textContent) && $('#fun').textContent === '1', 'PC desligado: aparece como "Esperando o PC receber"');
+  pc = true; await sleep(4500);
+  const pl = () => ZF.plans.db.find((p) => p.chatId === '1923490200@lid');
+  ok(!!pl() && pl().steps.length === 2 && files.length === 1 && files[0].bytes.equals(raw) && files[0].mime === 'video/mp4', 'extensão recebeu as 2 mensagens e o vídeo inteiro, sem corromper');
+  ok(!Object.keys(db.get('zf:fq')).length && ![...db.keys()].some((k) => k.startsWith('zf:aud:') && k.endsWith(':2')), 'fila confirmada e arquivo apagado do servidor');
+  ok(/Programado/.test($('#box').textContent) && !/Esperando o PC/.test($('#box').textContent), 'painel mostra "Programado"');
+  $('#cj').value = 'Pedro Lima'; await $('#cj').onchange(); await sleep(600);
+  ok(ZF.vars.get('1923490200@lid') === 'Pedro Lima', 'nome do cônjuge editado no painel chega à extensão');
+  const ns = started.length; $('#box [data-ed]').click(); $('#box [data-t="0"]').value = 'mudei'; $('#box [data-t="0"]').oninput(); $('#fok').click(); await sleep(700);
+  ok(ZF.plans.db.length === 1 && pl().steps[0].text === 'mudei' && pl().steps[1].media, 'editar no painel troca o texto e mantém o vídeo');
+  ZF.runner.jobs.forEach((j) => (j.state = 'done')); pl().at = Date.now() - 1; await ZF.plans.tick(); ok(started.length === ns + 1 && /Follow-up programado/.test(started[ns]), 'na hora marcada, sai pelo executor de funis');
+  ZF.runner.finish(); await sleep(4000); ok(/Enviado/.test($('#box').textContent) && $('#fun').textContent === '', 'painel mostra "Enviado"');
+  ok(!(data => (data || []).some((v) => /"k":"fu"/.test(v)))(db.get('zf:events')), 'não polui a aba Atividade');
+  // download falha, o lead é excluído em seguida: o comando antigo não pode recriar o follow-up
+  const fu = (b) => route('/api/cmd', { method: 'POST', headers: { 'x-zf-key': KEY }, body: JSON.stringify({ type: 'fu', chatId: '5511900002222@c.us', ...b }) });
+  const net2 = bgCtx.fetch; let flaky = true; bgCtx.fetch = async (u, o) => { if (flaky && /api\/audio\?/.test(u)) throw new Error('caiu'); return net2(u, o); };
+  await route('/api/audio', { method: 'POST', headers: { 'x-zf-key': KEY }, body: JSON.stringify({ id: 'ab'.repeat(16), i: 0, n: 1, keep: 1, b64: 'YWJj' }) });
+  await fu({ op: 'save', plan: { id: 'volta01', at: Date.now() + 1e6, steps: [{ id: 'passo01', type: 'image', up: { id: 'ab'.repeat(16), n: 1, name: 'x', mime: 'image/png' } }] } }); await sleep(5); await fu({ op: 'del', planId: 'volta01' });
+  await sleep(700); const held = Object.keys(db.get('zf:fq')).length; flaky = false; await sleep(1200);
+  ok(held === 2 && !Object.keys(db.get('zf:fq')).length && !ZF.plans.db.some((p) => p.id === 'volta01'), 'follow-up excluído não volta depois de uma queda de rede (fila: ' + held + ' → 0)');
+  const bad = await Promise.all([{ op: 'save', plan: { id: 'abcdef', at: Date.now(), steps: [] } }, { op: 'save', plan: { id: 'abcdef', at: Date.now() + 1e4, steps: [{ id: 'abcdef', type: 'text', text: ' ' }] } }, { op: 'x' }].map((b) => route('/api/cmd', { method: 'POST', headers: { 'x-zf-key': KEY }, body: JSON.stringify({ type: 'fu', chatId: '5511@c.us', ...b }) })));
+  ok(bad.every((b) => b.status === 400) && (await route('/api/fu?chat=5511@c.us')).status === 401, 'pedido inválido ou sem chave é recusado');
   console.log('\n7) Despertador (aba escondida)');
   const before = tabsMsgs; await alarmFn({ name: 'zf-tick' }); ok(tabsMsgs === before + 1, 'alarme cutuca a aba do WhatsApp Web');
   console.log(`\n${pass} ok, ${fail} falha(s)`); process.exit(fail ? 1 : 0);
