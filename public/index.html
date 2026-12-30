@@ -163,8 +163,7 @@ button.ss{text-align:right}
 .kpi .fig.acc{color:var(--acc)}.kpi .sub{white-space:normal}
 .val{text-align:right;flex:none}.val b{font:500 14px/20px var(--mono);font-variant-numeric:tabular-nums}
 .st-done{color:var(--ok)}.st-lost{color:var(--bad)}
-.addid{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--hair)}
-.addid input{flex:1;min-width:0;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--hair);background:var(--card);outline:0;font-family:var(--mono)}.addid input:focus{border-color:var(--t3)}
+.row button.t{flex:1;min-width:0;text-align:left}.row button.t:disabled{cursor:default}
 /* métricas */
 .kpi.sm{grid-template-columns:repeat(2,1fr)}
 .kpi.sm .fig{font-size:22px;line-height:28px}
@@ -227,7 +226,7 @@ button.ss{text-align:right}
     <div class="t"><b id="cname"></b><span class="sub" id="csub"></span></div>
     <button class="ib" id="cp" aria-label="Copiar número" hidden><svg class="i"><use href="#i-copy"/></svg></button>
     <button class="ib" id="fu" aria-label="Follow-up"><svg class="i"><use href="#i-clock"/></svg><span class="bdg" id="fun"></span></button>
-    <button class="ib" id="hy" aria-label="Agendar pedido"><svg class="i"><use href="#i-box"/></svg></button>
+    <button class="ib" id="hy" aria-label="Registrar venda"><svg class="i"><use href="#i-box"/></svg></button>
   </div></div>
   <div class="tags" id="ctags" aria-label="Etiquetas"></div>
   <div id="thread" role="log" aria-live="polite"></div>
@@ -340,7 +339,7 @@ function render() {
     h += list.length ? `<div class="card">${list.map((c) => `<button class="row chatrow ${c.unread ? 'new' : ''}" data-chat="${esc(c.chatId)}"><div class="av">${esc(ini(c))}</div><div class="t"><b>${esc(label(c))}</b><div class="sub">${c.last.me ? 'Você: ' : ''}${esc(c.last.body || (KL[c.last.kind] || 'Mídia') + (c.last.aud && c.last.aud.dur ? ' · ' + fmtClock(c.last.aud.dur) : ''))}</div>${[...tagsOf(c).keys()].map((t) => `<span class="lt">${esc(t)}</span>`).join('')}</div><div><div class="meta mono">${ago(c.last.t)}</div>${c.unread ? `<span class="un">${c.unread}</span>` : ''}</div></button>`).join('')}</div>` : `<div class="empty">Nenhuma conversa ainda</div>`;
   } else {
     const acts = (data.events || []).filter((x) => x.k !== 'msg' && x.k !== 'sent');
-    const ico = { trigger: 'zap', job: 'send', cmd: 'phone' };
+    const ico = { trigger: 'zap', job: 'send', cmd: 'phone', venda: 'wallet' };
     h += acts.length ? `<div class="card">${acts.map((e) => `<div class="row ev"><span class="ic">${ic(ico[e.k] || 'dot')}</span><div class="t"><b>${esc(e.title)}</b><div class="sub ${e.bad ? 'bad' : ''}">${esc(e.detail || '')}</div></div><span class="meta mono">${ago(e.t)}</span></div>`).join('')}</div>` : `<div class="empty">Sem atividade ainda</div>`;
   }
   $('#app').innerHTML = h;
@@ -349,7 +348,7 @@ function render() {
   document.querySelectorAll('[data-chat]').forEach((r) => (r.onclick = () => openChat(r.dataset.chat)));
   document.querySelectorAll('[data-per]').forEach((b) => (b.onclick = () => { per = b.dataset.per; render(); }));
   document.querySelectorAll('[data-hm]').forEach((b) => (b.onclick = () => { hmode = b.dataset.hm; render(); }));
-  const ad = $('#addid'); if (ad) ad.onsubmit = (e) => { e.preventDefault(); loadSales($('#pid').value); };
+  document.querySelectorAll('[data-vdel]').forEach((b) => (b.onclick = () => { if (confirm('Apagar esta venda do painel? Na Hotmart nada muda.')) saveSale({ op: 'del', id: b.dataset.vdel }, 'Venda apagada'); }));
 }
 
 /* ---------- métricas (cálculo em metrics.js) ---------- */
@@ -368,46 +367,67 @@ function renderMetrics() {
   const rates = st.map((x, i) => (i && st[i - 1][1] ? x[1] / st[i - 1][1] : null)), worst = rates.reduce((w, r, i) => (r != null && (w < 0 || r < rates[w]) ? i : w), -1);
   let h = perBar + `<div class="card cb"><div class="ct">Funil de conversão</div>${st.map(([name, v], i) => `<div class="fs"><div class="fl"><span>${name}</span><b>${v}</b></div><div class="fb"><i style="width:${(v / top) * 100}%"></i></div>${i ? `<div class="fp ${i === worst ? 'lk' : ''}">${pct(rates[i])} da etapa anterior${i === worst ? ' · maior perda' : ''}</div>` : ''}</div>`).join('')}</div>`;
   const tile = (lb, fig, sub) => `<div class="card"><div class="lb">${lb}</div><div class="fig">${fig}</div><div class="sub">${sub}</div></div>`;
-  h += `<div class="kpi sm">${tile('Leads por pedido', m.leadsPerOrder == null ? '—' : m.leadsPerOrder.toFixed(1).replace('.', ','), 'conversas para cada venda')}${tile('Comissão por lead', m.comPerLead == null ? '—' : brl(m.comPerLead), 'o máximo a pagar por lead')}${tile('Entrega', pct(m.delivery), m.finished ? `de ${m.finished} pedido${m.finished === 1 ? '' : 's'} finalizado${m.finished === 1 ? '' : 's'}` : 'nenhum finalizado ainda')}${tile('Remarketing', m.rmk.n ? `${m.rmk.bought} de ${m.rmk.n}` : '—', 'compraram depois do lembrete')}</div>`;
+  h += `<div class="kpi sm">${tile('Leads por venda', m.leadsPerOrder == null ? '—' : m.leadsPerOrder.toFixed(1).replace('.', ','), 'conversas para cada venda')}${tile('Comissão por lead', m.leads && Object.keys(m.com).length ? Object.entries(m.com).map(([c, v]) => money(v / m.leads, c)).join(' + ') : '—', 'o máximo a pagar por lead')}${tile('Reembolso', pct(m.refund), m.finished ? `de ${m.finished} venda${m.finished === 1 ? '' : 's'}` : 'nenhuma venda ainda')}${tile('Remarketing', m.rmk.n ? `${m.rmk.bought} de ${m.rmk.n}` : '—', 'compraram depois do lembrete')}</div>`;
   const rank = (title, rows, empty) => `<div class="card cb"><div class="ct">${title}</div>${rows.length ? rows.join('') : `<div class="sub">${empty}</div>`}</div>`;
   const fmax = Math.max(1, ...m.funnels.map((f) => f.leads));
   h += rank('Funis', m.funnels.map((f) => `<div class="rk"><div class="fl"><span>${esc(f.name)}</span><b>${f.ped}/${f.leads} · ${pct(f.ped / f.leads)}</b></div><div class="fb"><i style="width:${(f.leads / fmax) * 100}%"></i></div></div>`), 'Aparece quando a extensão atualizada enviar funis');
   const omax = Math.max(1, ...m.objections.map((o) => o.n));
   h += rank('Objeções', m.objections.map((o) => `<div class="rk"><div class="fl"><span>${esc(o.name)}</span><b>${o.n}</b></div><div class="fb"><i style="width:${(o.n / omax) * 100}%"></i></div></div>`), 'Nenhuma objeção registrada no período');
-  const g = m.heat[hmode], gmax = Math.max(1, ...g.flat()), what = hmode === 'arrive' ? 'lead' : 'pedido';
+  const g = m.heat[hmode], gmax = Math.max(1, ...g.flat()), what = hmode === 'arrive' ? 'lead' : 'venda';
   h += `<div class="card cb"><div class="ct">Horários<div class="per" role="group" aria-label="Mostrar">${[['arrive', 'Chegada'], ['close', 'Fechamento']].map(([k, v]) => `<button data-hm="${k}" aria-pressed="${hmode === k}">${v}</button>`).join('')}</div></div><div class="hm">${g.map((row, d) => `<span>${DOW[d]}</span>${row.map((v, hr) => `<i title="${DOW[d]} ${hr}h · ${v} ${what}${v === 1 ? '' : 's'}"${v ? ` style="background:color-mix(in srgb,var(--acc) ${Math.round(20 + (v / gmax) * 80)}%,var(--raise))"` : ''}></i>`).join('')}`).join('')}<span></span>${[0, 6, 12, 18].map((x) => `<span class="hx">${x}h</span>`).join('')}</div></div>`;
   return h;
 }
 
-/* ---------- vendas (pedidos da Hyppe) ---------- */
-const brl = (v) => 'R$ ' + (+v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const comOf = (o) => (o.comissao == null ? o.valor * 0.5 : o.comissao); // shortcut: sem comissão na Hyppe, estima 50%
+/* ---------- vendas (Hotmart, recebidas por /api/hotmart) ---------- */
+const money = (v, c) => (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: /^[A-Z]{3}$/.test(c) ? c : 'EUR' });
+/** Soma por moeda: euro não se mistura com real. */
+function soma(list, val, cur) {
+  const t = {}; for (const v of list) if (v[val] != null) t[v[cur]] = (t[v[cur]] || 0) + v[val];
+  return Object.entries(t).map(([c, x]) => money(x, c)).join(' + ') || money(0, 'EUR');
+}
 const PER = { dia: 'Hoje', sem: '7 dias', mes: 'Mês', all: 'Tudo' };
+const VST = { done: 'Paga', open: 'Pagamento pendente', fail: 'Pagamento não passou', lost: 'Reembolso ou disputa' };
 function perStart() {
   const d = new Date(); d.setHours(0, 0, 0, 0);
   return per === 'dia' ? +d : per === 'sem' ? Date.now() - 7 * 864e5 : per === 'mes' ? +new Date(d.getFullYear(), d.getMonth(), 1) : 0;
 }
-async function loadSales(add) {
-  try {
-    sales = await api('/api/hyppe?p=vendas' + (add ? '&add=' + encodeURIComponent(add) : ''));
-    if (add) toast('Pedido ' + digits(add) + ' incluído');
-  } catch (e) { toast(e.message); if (!sales) sales = { orders: [], err: e.message }; }
+async function loadSales() {
+  try { sales = await api('/api/vendas'); } catch (e) { toast(e.message); if (!sales) sales = { vendas: [], err: e.message }; }
   if (tab === 'vendas' && !openId) render();
 }
 function renderSales() {
-  if (!sales) return `<div class="empty">Buscando pedidos na Hyppe</div>`;
-  const from = perStart(), os = sales.orders.filter((o) => o.t >= from), live = os.filter((o) => o.st !== 'lost');
-  const sum = (l, f) => l.reduce((a, o) => a + f(o), 0);
-  const done = live.filter((o) => o.st === 'done'), open = live.filter((o) => o.st === 'open'), lost = os.filter((o) => o.st === 'lost');
-  const est = live.some((o) => o.comissao == null) ? ' · parte estimada em 50%' : '';
-  const stl = (s) => (s ? s[0] + s.slice(1).toLowerCase().replace(/_/g, ' ') : 'Sem status');
+  if (!sales) return `<div class="empty">Buscando vendas</div>`;
+  const from = perStart(), vs = sales.vendas.filter((v) => v.t >= from), of = (st) => vs.filter((v) => v.st === st), done = of('done'), n = (st, um, varios) => { const q = of(st).length; return q ? `${q} ${q === 1 ? um : varios}` : ''; };
   let h = `<div class="per" role="group" aria-label="Período">${Object.entries(PER).map(([k, v]) => `<button data-per="${k}" aria-pressed="${per === k}">${v}</button>`).join('')}</div>`;
-  h += `<div class="kpi"><div class="card"><div class="lb">Vendido</div><div class="fig">${brl(sum(live, (o) => o.valor))}</div><div class="sub">${live.length} pedido${live.length === 1 ? '' : 's'} · ${done.length} entregue${done.length === 1 ? '' : 's'}</div></div>`;
-  h += `<div class="card"><div class="lb">Sua comissão</div><div class="fig acc">${brl(sum(done, comOf))}</div><div class="sub">${brl(sum(open, comOf))} a caminho${est}</div></div></div>`;
-  if (lost.length) h += `<div class="note">${lost.length} pedido${lost.length === 1 ? '' : 's'} perdido${lost.length === 1 ? '' : 's'} no período (${brl(sum(lost, (o) => o.valor))}), fora da conta</div>`;
-  h += `<div class="card">${os.map((o) => `<div class="row"><div class="t"><b>${esc(o.cliente || 'Pedido ' + o.id)}</b><div class="sub">${esc(o.produto)} · <span class="st-${o.st}">${esc(stl(o.status))}</span> · <span class="mono">${new Date(o.t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span></div></div><div class="val"><b>${brl(o.valor)}</b><div class="meta mono">${o.comissao == null ? '≈ ' : ''}${brl(comOf(o))}</div></div></div>`).join('') || `<div class="empty">${sales.err ? esc(sales.err) : 'Nenhum pedido neste período'}</div>`}`;
-  h += `<form class="addid" id="addid"><input id="pid" inputmode="numeric" placeholder="ID de um pedido feito fora daqui" aria-label="ID do pedido" autocomplete="off"><button class="btn sec">Incluir</button></form></div>`;
+  h += `<div class="kpi"><div class="card"><div class="lb">Vendido</div><div class="fig">${soma(done, 'valor', 'moeda')}</div><div class="sub">${done.length} venda${done.length === 1 ? '' : 's'} paga${done.length === 1 ? '' : 's'}</div></div>`;
+  h += `<div class="card"><div class="lb">Sua comissão</div><div class="fig acc">${soma(done, 'comissao', 'cmoeda')}</div><div class="sub">${done.some((v) => v.comissao == null) ? 'sem as registradas à mão' : 'informada pela Hotmart'}</div></div></div>`;
+  const extra = [n('open', 'pagamento pendente', 'pagamentos pendentes'), n('fail', 'pagamento não passou', 'pagamentos não passaram'), n('lost', 'reembolso ou disputa', 'reembolsos ou disputas')].filter(Boolean).join(' · ');
+  if (extra) h += `<div class="note">${extra}, fora da conta</div>`;
+  h += `<div class="card">${vs.map((v) => `<div class="row"><button class="t" ${v.chat ? `data-chat="${esc(v.chat)}"` : 'disabled'}><b>${esc(v.cliente || v.id)}</b><div class="sub">${esc(v.produto)}</div><div class="sub"><span class="st-${v.st === 'fail' ? 'lost' : v.st}">${VST[v.st]}</span> · <span class="mono">${hhmm(v.t)}</span>${v.chat ? '' : ' · sem conversa'}</div></button><div class="val"><b>${money(v.valor, v.moeda)}</b><div class="meta mono">${v.comissao == null ? '' : money(v.comissao, v.cmoeda)}</div></div><button class="ib" data-vdel="${esc(v.id)}" aria-label="Apagar venda de ${esc(v.cliente || v.id)}">${ic('trash')}</button></div>`).join('') || `<div class="empty">${sales.err ? esc(sales.err) : 'Nenhuma venda neste período. As vendas chegam sozinhas pelo webhook da Hotmart.'}</div>`}</div>`;
+  if (vs.some((v) => !v.chat)) h += `<div class="note">Para ligar uma venda a um lead, abra a conversa dele e toque na caixa, no topo.</div>`;
   return h;
+}
+async function saveSale(body, msg) {
+  try { await api('/api/vendas', body); toast(msg); closeSheet(); loadSales(); poll(); return true; } catch (e) { toast(e.message); }
+}
+/** Venda do lead aberto: liga uma que veio sem conversa ou registra à mão. */
+async function openSale() {
+  const chat = openId, phone = openPhone, d = new Date(), hoje = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  if (!sales) await loadSales();
+  if (openId !== chat) return;
+  const free = sales.vendas.filter((v) => !v.chat).slice(0, 20);
+  $('#box').innerHTML = `<h2>Venda para ${esc(label({ name: openName, phone }))}</h2>${free.length ? `<div class="sub" style="white-space:normal">Vendas da Hotmart sem conversa. Toque na que é deste lead:</div><div class="card">${free.map((v) => `<button class="row" data-lig="${esc(v.id)}"><div class="t"><b>${esc(v.cliente || v.id)}</b><div class="sub">${VST[v.st]} · ${hhmm(v.t)}</div></div><b>${money(v.valor, v.moeda)}</b></button>`).join('')}</div>` : ''}
+<div class="gt">Registrar à mão</div><div class="sub" style="white-space:normal;margin-top:12px">Só se a venda não veio da Hotmart. As que vieram já entram sozinhas.</div><div class="fm">
+<label>Valor<input id="v-val" inputmode="decimal" autocomplete="off"></label><label>Moeda<select id="v-moe"><option value="EUR">Euro</option><option value="BRL">Real</option></select></label>
+<label class="w">Data<input id="v-dia" type="date" value="${hoje}" max="${hoje}"></label><button class="btn pri wide w" id="v-go">Registrar venda</button></div>`;
+  document.querySelectorAll('[data-lig]').forEach((b) => (b.onclick = () => saveSale({ op: 'liga', id: b.dataset.lig, chat, phone }, 'Venda ligada a este lead')));
+  $('#v-go').onclick = async () => {
+    const txt = $('#v-val').value.trim(), valor = Number(txt.includes(',') ? txt.replace(/\./g, '').replace(',', '.') : txt), dia = $('#v-dia').value;
+    if (!(valor > 0) || !dia) return toast('Preencha o valor e a data');
+    $('#v-go').disabled = true;
+    if (!(await saveSale({ op: 'nova', chat, phone, cliente: openName, valor, moeda: $('#v-moe').value, t: dia === hoje ? Date.now() : new Date(dia + 'T12:00').getTime() }, 'Venda registrada')) && $('#v-go')) $('#v-go').disabled = false;
+  };
+  $('#sheet').classList.add('on');
 }
 document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; scrollTo(0, 0); if (tab === 'vendas') loadSales(); if (tab === 'metr') loadMetrics(); render(); }));
 
@@ -865,7 +885,7 @@ function remind(iso, nome, produto, valor) {
   const text = `Oi${first ? ' ' + first : ''}! Passando pra lembrar que ${quando} chega o seu pedido (${produto}). O pagamento é na entrega: deixe R$ ${Number(valor || 0).toFixed(2).replace('.', ',')} separado, tá? Qualquer dúvida é só chamar.`;
   api('/api/cmd', { type: 'later', at, chatId: openId, name: openName, phone: openPhone, text }).catch((e) => toast('Lembrete não agendado: ' + e.message));
 }
-$('#hy').onclick = openOrder;
+$('#hy').onclick = () => (/^55\d{10,11}$/.test(digits(openPhone)) ? openOrder() : openSale()); // Brasil: pedido COD; Portugal: venda da Hotmart
 
 /* ---------- comandos e atualização ---------- */
 async function send(cmd, msg) {

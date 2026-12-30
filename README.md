@@ -34,8 +34,16 @@ A extensão recebe esse comando em `commands` na resposta de `/api/sync` (junto 
 
 Sem o passo 2, a mensagem fica como "Na fila do PC" no celular e vira "Expirou" depois de 5 min. Com ele, vira "Enviado" ou "Não enviou". O mesmo vale para os funis disparados dentro da conversa.
 
+## Vendas da Hotmart (Portugal)
+A Hotmart chama `POST /api/hotmart` a cada compra (webhook 2.0.0). A venda aparece em **Vendas**, **Métricas** e no **Escritório**, em euros, e o lead ganha a etiqueta "Comprou", que também encerra o remarketing dele.
+1. Na Hotmart, Ferramentas → Webhook → Autenticação: copie o hottok. Na Vercel, crie a variável `HOTMART_HOTTOK` com ele e refaça o deploy.
+2. Cadastre um webhook novo, versão 2.0.0, com a URL `https://SEU-PAINEL/api/hotmart` e os eventos de compra (aprovada, completa, cancelada, reembolsada, chargeback, expirada, aguardando pagamento, em disputa). Não troque outro webhook que já exista: dá para ter vários.
+3. Vendas antigas: Vendas → Minhas Vendas → Ações → Detalhes → Ações → Reenviar Post.
+- A venda acha a conversa pelo `sck` do link (`...?sck=351910000000`, o telefone do lead) e, sem ele, pelo telefone do comprador. Sem correspondência única, fica "sem conversa": abra a conversa do lead e toque na caixa para ligar.
+- Guarda nome, telefone, produto e valores. Não guarda e-mail nem documento.
+
 ## Pedido COD na Hyppe
-Na conversa, o botão de caixa abre **Agendar pedido**: busca o produto pelo ID, valida CEP, cidade/bairro e estoque e cria o pedido COD (`origem_integracao: FunilZap`). Cidade, UF e ID do produto ficam lembrados no aparelho.
+Só em conversas com número do Brasil, o botão de caixa abre **Agendar pedido**: busca o produto pelo ID, valida CEP, cidade/bairro e estoque e cria o pedido COD (`origem_integracao: FunilZap`). Cidade, UF e ID do produto ficam lembrados no aparelho.
 - Ao abrir, lê as mensagens do lead e preenche rua, número, bairro, cidade/UF e CEP. Sem CEP, procura pelo endereço no ViaCEP (gratuito); com CEP, completa o endereço. Confira antes de agendar.
 - Variável na Vercel: `HYPPE_TOKEN` = api_token da Hyppe. O token fica só no servidor; o celular chama `/api/hyppe?p=<rota>` com `x-zf-key`.
 
@@ -43,8 +51,8 @@ Na conversa, o botão de caixa abre **Agendar pedido**: busca o produto pelo ID,
 A extensão baixa o áudio do WhatsApp Web, converte para WAV e envia em pedaços para `POST /api/audio`. O celular baixa o arquivo com `GET /api/audio?id=...` (cabeçalho `x-zf-key`) e toca no player da conversa. Os arquivos ficam 24 h no Redis. Áudios com mais de 3 minutos não são enviados.
 
 ## Escritório: mapa vivo
-No topo do painel, **Escritório** abre um prédio em corte. Pessoas são leads, morcegos são a automação e cada andar é uma etapa: Recepção, Central de envios, Sala de espera, Atendimento, Negociação, Expedição e Entregues. A barra sobre a cabeça é a paciência: esvazia em 2 h sem a sua resposta. Só mostra, não envia nada.
-- Mensagens de leads aparecem em até 30 s e envios em até 1 min. Follow-ups programados e situação da entrega, em até 10 min; a entrega só é consultada na Hyppe quando a aba Vendas é aberta.
+Só da operação de Portugal: números do Brasil ficam de fora. No topo do painel, **Escritório** abre um prédio em corte. Pessoas são leads, morcegos são a automação e cada andar é uma etapa: Recepção, Central de envios, Sala de espera, Atendimento, Negociação, Checkout (pagamento pendente ou recusado) e Clientes. A barra sobre a cabeça é a paciência: esvazia em 2 h sem a sua resposta. Só mostra, não envia nada.
+- Mensagens de leads aparecem em até 30 s e envios em até 1 min. Vendas, na leitura seguinte (até 30 s). Follow-ups programados, em até 10 min.
 - Evite deixar aberto dia e noite: cada leitura conta na cota grátis do Upstash.
 - Os follow-ups da tela *Follow-ups* (etapas) e a posição de cada lead no remarketing ficam só na extensão e não aparecem.
 

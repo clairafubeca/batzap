@@ -3,23 +3,23 @@ const assert = require('assert');
 const metrics = require('../public/metrics.js');
 const T = new Date(2026, 11, 7, 14).getTime(), H = 3600e3; // segunda 14h
 const raw = {
-  leads: { 'a@lid': T + '|5511900000001', 'b@c.us': T + H + '|5511900000002', 'c@c.us': T + '|5511900000003', 'old@c.us': T - 90 * 24 * H + '|' },
+  leads: { 'a@lid': T + '|351910000001', 'b@c.us': T + H + '|351910000002', 'c@c.us': T + '|351910000003', 'br@c.us': T + '|5511900000009', 'old@c.us': T - 90 * 24 * H + '|' },
   tags: {
-    'a@lid|5511900000001|Recebeu funil': String(T + 60e3),
-    'a@c.us|5511900000001|Remarketing 1': String(T + 3 * H), // mesmo lead pelo @c.us
-    'a@c.us|5511900000001|Pedido agendado': String(T + 5 * H),
-    'b@c.us|5511900000002|Recebeu funil': String(T + H),
-    'b@c.us|5511900000002|Objeção: preço': String(T + 2 * H),
-    'c@c.us|5511900000003|Quer comprar': String(T + H),
+    'a@lid|351910000001|Recebeu funil': String(T + 60e3),
+    'a@c.us|351910000001|Remarketing 1': String(T + 3 * H), // mesmo lead pelo @c.us
+    'a@c.us|351910000001|Comprou': String(T + 5 * H),
+    'b@c.us|351910000002|Recebeu funil': String(T + H),
+    'b@c.us|351910000002|Objeção: preço': String(T + 2 * H),
+    'c@c.us|351910000003|Quer comprar': String(T + H),
   },
   lf: { 'a@lid': 'Resina', 'b@c.us': 'Resina', 'c@c.us': 'Kit' },
-  orders: [{ id: 1, t: T + 5 * H, chat: 'a@c.us', st: 'done', valor: 200, comissao: 100 }, { id: 2, t: T + 6 * H, st: 'lost', valor: 100, comissao: 50 }],
+  vendas: [{ id: 1, t: T + 5 * H, chat: 'a@c.us', st: 'done', valor: 200, moeda: 'EUR', comissao: 100, cmoeda: 'EUR' }, { id: 2, t: T + 6 * H, st: 'lost', valor: 100, moeda: 'EUR', comissao: 50, cmoeda: 'EUR' }],
 };
 const m = metrics(raw, T - H);
-assert.deepEqual(m.stages.map((s) => s[1]), [3, 3, 2, 1, 1], 'funil por pessoa, sem o lead antigo e unindo @lid/@c.us');
+assert.deepEqual(m.stages.map((s) => s[1]), [3, 3, 2, 1], 'funil por pessoa, sem o lead antigo nem o do Brasil, unindo @lid/@c.us');
 assert.equal(m.leadsPerOrder, 3);
-assert.equal(m.comPerLead, 100 / 3);
-assert.equal(m.delivery, 0.5);
+assert.deepEqual([m.com, m.leads], [{ EUR: 100 }, 3]);
+assert.equal(m.refund, 0.5);
 assert.deepEqual(m.rmk, { n: 1, bought: 1 });
 assert.deepEqual(m.funnels[0], { name: 'Resina', leads: 2, ped: 1 });
 assert.deepEqual(m.objections, [{ name: 'preço', n: 1 }]);

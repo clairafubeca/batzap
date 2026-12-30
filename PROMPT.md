@@ -9,7 +9,8 @@ Você mantém DOIS repositórios que funcionam juntos. Mude o mínimo, preserve 
 - Comandos do painel: `run` (funil), `send` (texto), `toggle`, `stopall`. A extensão confirma com evento `{k:'sent', ref:<id do comando>, bad?, st?:'run'}`.
 - Evento de mensagem: `{k:'msg', mid, me?:1 (enviada por mim), chatId, name, phone, kind, body, aud?:{id,dur,peaks,err?}}`.
 
-- Escritório (`public/escritorio.html`, link no topo do painel): mapa vivo da operação, **só leitura**. As regras de cada andar estão em `public/escritorio.js` (`node tests/escritorio.js`). Lê `/api/escritorio` a cada 30 s com a página visível e relê `/api/metrics` e `/api/history` a cada 10 min ou quando muda o número de etiquetas. Nunca usar `/api/state` nele: grava `zf:phone` e a extensão passa a sincronizar a cada 3 s, gastando a cota do Upstash.
+- Vendas: `api/hotmart.js` (webhook, hottok em `HOTMART_HOTTOK`) grava em `zf:vendas`; `api/vendas.js` lista, liga à conversa e registra à mão. Nunca somar moedas diferentes. `zf:orders`/Hyppe é o COD do Brasil e não aparece mais em Vendas, Métricas nem Escritório.
+- Escritório (`public/escritorio.html`, link no topo do painel): mapa vivo da operação, **só leitura**. As regras de cada andar estão em `public/escritorio.js` (`node tests/escritorio.js`). Lê `/api/escritorio` a cada 30 s com a página visível e relê `/api/metrics` e `/api/history` a cada 10 min ou quando muda o número de etiquetas ou entra venda. Nunca usar `/api/state` nele: grava `zf:phone` e a extensão passa a sincronizar a cada 3 s, gastando a cota do Upstash.
 
 **Regras invariantes (nunca quebre)**
 1. Número do lead = telefone real (`getPnLidEntry`/contato), nunca o código `@lid`; se não houver, mostrar "Número indisponível". Painel formata `+55 DD 9XXXX-XXXX` e copia com um toque.

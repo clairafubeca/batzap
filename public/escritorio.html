@@ -57,7 +57,7 @@ dialog h2{margin:0;font-size:17px;line-height:24px;font-weight:600}
 <div class="hud" id="hud"></div>
 <div class="aviso" id="aviso" role="status" hidden></div>
 <main id="pred"><canvas id="cv" aria-hidden="true"></canvas></main>
-<p class="note">Pessoas são leads, morcegos são a automação. Toque em alguém ou na placa de um andar. Aqui aparecem os follow-ups programados por lead; os da tela Follow-ups (etapas) ficam só na extensão. No PC, deixe o WhatsApp Web visível, ao lado ou em outro monitor: coberto, o Chrome atrasa os envios.</p>
+<p class="note">Operação de Portugal. Pessoas são leads, morcegos são a automação. Toque em alguém ou na placa de um andar. Aqui aparecem os follow-ups programados por lead; os da tela Follow-ups (etapas) ficam só na extensão. No PC, deixe o WhatsApp Web visível, ao lado ou em outro monitor: coberto, o Chrome atrasa os envios.</p>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <script src="escritorio.js"></script>
 <script>
@@ -66,12 +66,14 @@ const $ = (s) => document.querySelector(s);
 const h = (tag, at, ...kids) => { const e = document.createElement(tag); for (const k in at) k.startsWith('on') ? (e[k] = at[k]) : e.setAttribute(k, at[k]); e.append(...kids.filter((x) => x != null && x !== '')); return e; };
 const KEY = localStorage.getItem('zfkey') || '';
 if (!KEY) location.replace('/'); // o acesso é feito no painel
-const NOME = { entregue: ['Entregues', 'pedido recebido'], expedicao: ['Expedição', 'pedido agendado'], negociacao: ['Negociação', 'quer comprar ou tem objeção'], atendimento: ['Atendimento', 'esperando você responder'], espera: ['Sala de espera', 'você falou por último'], central: ['Central de envios', 'recebendo funil agora'], recepcao: ['Recepção', 'acabou de chegar'], rua: ['Arquivo', 'saíram ou pararam'] };
+const NOME = { cliente: ['Clientes', 'compraram'], checkout: ['Checkout', 'pagamento pendente ou recusado'], negociacao: ['Negociação', 'quer comprar ou tem objeção'], atendimento: ['Atendimento', 'esperando você responder'], espera: ['Sala de espera', 'você falou por último'], central: ['Central de envios', 'recebendo funil agora'], recepcao: ['Recepção', 'acabou de chegar'], rua: ['Arquivo', 'saíram ou pararam'] };
 const KL = { image: 'Imagem', video: 'Vídeo', ptt: 'Áudio', audio: 'Áudio', document: 'Documento', sticker: 'Figurinha', location: 'Localização', vcard: 'Contato', multi_vcard: 'Contatos' };
 const PST = { on: 'programado', fila: 'a caminho do PC', sending: 'enviando', done: 'enviado', replied: 'cancelado: o lead respondeu', late: 'passou da hora', paused: 'pausado', error: 'falhou', optout: 'pediu para parar' };
 const ago = (t) => { const s = Math.max(0, (now() - t) / 1000); return s < 60 ? 'agora' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' h' : Math.floor(s / 86400) + ' d'; };
 const quando = (t) => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const nomeDe = (p) => p.name || (p.phone ? '+' + p.phone : 'Número indisponível');
+const money = (v, c) => (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: /^[A-Z]{3}$/.test(c) ? c : 'EUR' });
+const VST = { done: 'Venda paga', open: 'Pagamento pendente', fail: 'Pagamento não passou', lost: 'Reembolso ou disputa' };
 const textoDe = (m) => m.body || KL[m.kind] || 'Mídia';
 let reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -88,11 +90,12 @@ async function poll() {
   let wait = LIVE;
   try {
     let full = !raw || Date.now() - lastFull > FULL, live = await api('/api/escritorio' + (full ? '?full=1' : ''));
-    if (!full && live.n !== raw.n && Date.now() - lastFull > 60000) { full = true; live = await api('/api/escritorio?full=1'); } // etiqueta nova (pedido criado no painel também põe etiqueta)
+    const venda = seenEv && live.events.some((e) => e.k === 'venda' && !seenEv.has(idOf(e))); // pendente que virou paga não muda a contagem
+    if (!full && (venda || (live.n !== raw.n && Date.now() - lastFull > 60000))) { full = true; live = await api('/api/escritorio?full=1'); } // etiqueta nova (pedido criado no painel também põe etiqueta)
     const n = full ? live.n : raw.n;
     if (full) {
       const [m, c] = await Promise.all([api('/api/metrics'), api('/api/history')]);
-      raw = { tags: m.tags, leads: m.leads, lf: m.lf, orders: m.orders, chats: c.msgs, fu: live.fu, fq: live.fq, msgs: [] };
+      raw = { tags: m.tags, leads: m.leads, lf: m.lf, vendas: m.vendas, chats: c.msgs, fu: live.fu, fq: live.fq, msgs: [] };
       lastFull = Date.now();
     }
     const old = new Map(raw.msgs.map((x) => [idOf(x), x]));
@@ -118,15 +121,15 @@ document.addEventListener('visibilitychange', () => { clearTimeout(timer); if (!
 /* ============================== Placar e fichas ============================== */
 const de = (fl) => M.people.filter((p) => p.floor === fl).sort((a, b) => b.t - a.t);
 function hud() {
-  const s = raw.state, fila = () => M.people.filter((p) => p.vez).sort((a, b) => a.last.t - b.last.t), vez = fila(), n = vez.length, { leads, pedidos, comissao } = M.hoje;
+  const s = raw.state, fila = () => M.people.filter((p) => p.vez).sort((a, b) => a.last.t - b.last.t), vez = fila(), n = vez.length, { leads, vendas, valor } = M.hoje;
   $('#dot').className = 'dot' + (M.online ? ' on' : '');
   $('#stt').textContent = !s ? 'Sem extensão' : !M.online ? 'PC sem sinal · ' + ago(s.seen) : s.wpp ? 'PC online' : 'WhatsApp carregando';
   const box = (v, t) => h('div', {}, h('b', {}, String(v)), h('span', {}, t));
   const novo = h('div', {},
     h('button', { class: n ? 'go' : '', onclick: () => lista('Esperando você responder', fila()) }, h('b', {}, n ? `Missão: responder ${n}` : 'Missão cumprida'), h('span', {}, n ? 'mais antigo: ' + ago(vez[0].last.t) : 'ninguém esperando você')),
-    box(leads, leads === 1 ? 'lead hoje' : 'leads hoje'), box(pedidos, pedidos === 1 ? 'pedido hoje' : 'pedidos hoje'),
-    ...(M.recorde ? [box(M.recorde, pedidos > M.recorde ? 'recorde anterior, batido hoje' : pedidos === M.recorde ? 'recorde igualado' : `recorde do dia · faltam ${M.recorde - pedidos + 1}`)] : []),
-    ...(comissao ? [box(comissao.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), 'comissão prevista hoje')] : []),
+    box(leads, leads === 1 ? 'lead hoje' : 'leads hoje'), box(vendas, vendas === 1 ? 'venda hoje' : 'vendas hoje'),
+    ...(M.recorde ? [box(M.recorde, vendas > M.recorde ? 'recorde anterior, batido hoje' : vendas === M.recorde ? 'recorde igualado' : `recorde de vendas num dia · faltam ${M.recorde - vendas + 1}`)] : []),
+    ...Object.entries(valor).map(([c, v]) => box(money(v, c), 'vendido hoje')),
     ...(s && s.rmk ? [box(s.rmk, 'na fila do remarketing')] : []));
   if (novo.textContent === $('#hud').textContent) return;
   const foco = $('#hud').contains(document.activeElement);
@@ -148,7 +151,8 @@ function ficha(p) {
       p.guest ? linha(j.test ? 'Teste do funil' : 'Conversa não identificada', j.test ? 'Enviado para você mesmo.' : 'A extensão manda só o nome, e ele não bate com um único lead.') : '',
       j ? linha(j.funnel, j.state === 'error' ? 'Falhou: ' + j.status : j.status, `${j.done}/${j.total}`) : p.funnel ? linha('Primeiro funil', p.funnel) : '',
       p.last ? linha(p.last.me ? 'Você disse por último' : 'O lead disse por último', textoDe(p.last).slice(0, 300), ago(p.last.t)) : '',
-      p.order ? linha('Pedido ' + p.order.id, [p.order.produto, p.order.status].filter(Boolean).join(' · ') + (p.order.chk ? ` (consultado há ${ago(p.order.chk)})` : '')) : '',
+      ...(p.vendas || []).map((v) => linha(`${VST[v.st]} · ${money(v.valor, v.moeda)}`, v.produto, quando(v.t))),
+      p.solta ? linha('Sem conversa ligada', 'Abra a conversa do comprador no painel e toque na caixa, no topo.') : '',
       ...p.plans.slice(-5).map((x) => linha('Follow-up ' + (x.st === 'on' && x.at < now() ? (M.online ? 'na vez de sair' : 'atrasado: PC sem sinal') : PST[x.st] || x.st), x.err, quando(x.at))),
       ...tags.map((t) => linha(t, 'etiqueta', ago(p.tags[t]))),
       p.arrive ? linha('Chegou', '', quando(p.arrive)) : ''),
@@ -167,7 +171,9 @@ const chao = (fl) => ROOF + fl * FH + FH - 8;
 const R = (c, x, y, w, hh, col, r = 0) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, hh, r); c.fill(); };
 const O = (c, x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
 const L = (c, col, w, ...pts) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); };
-const hora = () => new Date().getHours();
+const LX = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const lisboa = () => LX.format(new Date()).split(':').map(Number); // a operação é em Portugal: céu e relógio seguem Lisboa
+const hora = () => lisboa()[0];
 const noite = () => hora() >= 19 || hora() < 6;
 const ceu = () => (noite() ? '#141a2e' : hora() >= 17 ? '#d98e73' : '#8fb8de');
 const deskX = (i) => BX + 14 + (i + 0.5) * ((EX - BX - 20) / 5);
@@ -246,8 +252,8 @@ function apply(m, news) {
     if (o && obj) fala(a, obj.slice(9), '#c8373c');
     const rmk = Object.keys(p.tags).find((t) => /^Remarketing \d+$/.test(t) && !(o && o.tags[t]));
     if (o && rmk) fala(a, rmk, '#1d4f91');
-    if (o && p.floor === 'expedicao' && o.floor !== 'expedicao') { signal = performance.now() + 8000; fala(a, 'Pedido agendado', '#1f7a4d'); }
-    if (o && p.floor === 'entregue' && o.floor !== 'entregue') { a.festa = true; if (!a.path.length) chegou(a); fala(a, 'Recebi', '#1f7a4d'); }
+    if (p.floor === 'checkout' && (!o || o.floor !== 'checkout')) fala(a, VST[p.venda.st], '#9a5b12');
+    if (p.floor === 'cliente' && (!o || o.floor !== 'cliente')) { signal = performance.now() + 8000; a.festa = true; if (!a.path.length) chegou(a); fala(a, 'Comprei', '#1f7a4d'); }
     const oj = old.jobs.find((x) => x.k === p.k);
     if (p.job && p.job.done > (oj ? oj.done : 0)) planes.push({ i: desks.findIndex((x) => x.k === p.k), k: p.k, t: performance.now() });
   }
@@ -277,7 +283,7 @@ function cenario() {
     R(c, BX + 2, f - 3, w, 5, 'rgba(35,38,58,.28)');
     const janela = (x) => { R(c, x, y + 18, 38, 40 * S, '#fff8ea', 2); R(c, x + 3, y + 21, 32, 40 * S - 6, sky); R(c, x + 18, y + 21, 2, 40 * S - 6, '#fff8ea'); };
     for (let x = BX + BW * 0.36; x < EX - 190; x += 130) if (k !== 'central') janela(x);
-    if (['entregue', 'atendimento', 'recepcao'].includes(k)) janela(EX - (BW > 600 ? 150 : 104));
+    if (['cliente', 'atendimento', 'recepcao'].includes(k)) janela(EX - (BW > 600 ? 150 : 104));
     if (BW > 600) for (let x = BX + BW * 0.36 + 84; x < EX - 60; x += 260) { L(c, INK, 1.5, [x, y], [x, y + 9]); c.fillStyle = '#3a3f5c'; c.beginPath(); c.arc(x, y + 18, 10, Math.PI, 0); c.fill(); R(c, x - 6, y + 18, 12, 3, '#ffe9a8', 1.5); }
     mobilia(c, k, f, y);
   });
@@ -286,18 +292,15 @@ function cenario() {
   R(c, BX - 5, chao(6) - 50 * S, 9, 50 * S, '#7fa8c9'); // porta
 }
 function mobilia(c, k, f, y) {
-  const r = EX - 8, W = '#8a5f42', W2 = '#6d4930', caixa = (x, b, s = 15) => { R(c, x, b - s, s, s, '#c99a5b', 1); R(c, x + s / 2 - 1.5, b - s, 3, s, '#e4c48f'); };
+  const r = EX - 8, W = '#8a5f42', W2 = '#6d4930';
   const planta = (x) => { R(c, x - 6, f - 13, 12, 13, '#b5583c', 2); for (const [a, b] of [[-9, -30], [0, -38], [9, -31], [-4, -34], [5, -35]]) L(c, '#3d7f5c', 4, [x, f - 13], [x + a, f + b]); };
   const quadro = (x, w, hh) => { R(c, x, y + 14, w, hh, '#fff', 2); R(c, x, y + 14, w, 3, INK); };
-  if (k === 'entregue') {
+  if (k === 'cliente') {
     R(c, r - 92, f - 26, 84, 18, '#b0503f', 6); R(c, r - 96, f - 17, 92, 13, '#c96450', 5); R(c, r - 90, f - 4, 5, 4, INK); R(c, r - 15, f - 4, 5, 4, INK);
-    const n = Math.min(24, M ? M.caixas : 0); for (let i = 0; i < n; i++) caixa(r - 122 - Math.floor(i / 4) * 17, f - (i % 4) * 16); // uma caixa por entrega do mês
+    const n = Math.min(12, M ? M.mes : 0); for (let i = 0; i < n; i++) { const x = r - 120 - i * 14; R(c, x, f - 26, 11, 17, '#fff8ea', 1.5); R(c, x + 1.5, f - 24.5, 8, 14, '#4b3a7c', 1); O(c, x + 5.5, f - 17.5, 2.2, '#f2c879'); } if (n) R(c, r - 116 - n * 14, f - 9, n * 14 + 10, 4, W2); // uma carta por venda do mês
     if (BW > 600) { R(c, r - 58, y + 46, 40, 4, W2); O(c, r - 38, y + 31, 8, '#e0a83e'); R(c, r - 40, y + 36, 4, 7, '#e0a83e'); R(c, r - 45, y + 42, 14, 4, '#b98322'); }
   }
-  if (k === 'expedicao') {
-    for (const yy of [30, 58]) { R(c, r - 100, f - yy, 96, 4, W2); for (let i = 0; i < 5; i++) if ((i + yy) % 3) caixa(r - 96 + i * 19, f - yy, 14); }
-    R(c, r - 100, f - 74, 4, 74, W2); R(c, r - 8, f - 74, 4, 74, W2);
-  }
+  if (k === 'checkout') { R(c, r - 92, f - 28, 86, 28, '#3f7d6b', 3); R(c, r - 96, f - 32, 94, 5, '#e8eef5', 2); R(c, r - 40, f - 48, 22, 16, INK, 2); R(c, r - 37, f - 45, 16, 7, '#9fe0c0', 1); R(c, r - 78, f - 41, 11, 9, '#4f86b8', 1.5); }
   if (k === 'negociacao') {
     quadro(r - 84, 66, 34); L(c, '#4f86b8', 2.5, [r - 77, y + 41], [r - 64, y + 33], [r - 52, y + 37], [r - 28, y + 23]);
     for (let x = r - 60; x > BX + BW * 0.6; x -= 130) { R(c, x - 26, f - 20, 56, 4, W, 1); R(c, x, f - 17, 5, 17, W2); for (const d of [-1, 1]) { R(c, x + 2 + d * 40 - 7, f - 13, 14, 3, '#5d6fc4', 1); R(c, x + 2 + d * 47 - 1, f - 28, 3, 28, '#4a59a6', 1); } }
@@ -333,7 +336,7 @@ function pessoa(a, t) {
   const pisca = Math.sin(t * 0.9 + q) > 0.985;
   for (const x of [-2.6, 2.6]) R(g, x - 0.9, pisca ? -34 : -35.5, 1.8, pisca ? 0.8 : 2.4, INK);
   L(g, INK, 1, [-1.8, -31], [1.8, -31]);
-  if (a.floor === 'expedicao' && !anda) { R(g, -7, -20, 14, 12, '#c99a5b', 1); R(g, -1.5, -20, 3, 12, '#e4c48f'); }
+  if (a.floor === 'checkout' && !anda) { R(g, 6, -21, 10, 7, '#4b3a7c', 1); R(g, 6, -19.5, 10, 1.6, '#f2c879'); } // cartão na mão
   g.restore();
   if (anda && noAr) return;
   const top = chao(a.fl) - (a.back ? 15 * S : 0) - 47 * s;
@@ -396,7 +399,7 @@ function frame(ts) {
   const agito = planes.length || signal > performance.now() || [...actors.values()].some((a) => a.path.length || performance.now() - Math.max(a.jump, a.pousa, a.bal ? a.bal.t0 : 0) < 1300);
   if (!reduce && ts - prev < (agito ? 32 : 65)) return;
   const dt = Math.min(0.1, (ts - prev) / 1000), t = reduce ? 0 : (ts - T0) / 1000; prev = ts;
-  const off = !!M && !M.online, key = [VW, H, hora(), M && M.caixas].join();
+  const off = !!M && !M.online, key = [VW, H, hora(), M && M.mes].join();
   if (key !== bgKey) { bgKey = key; cenario(); }
   g.drawImage(bg, 0, 0, VW, H);
 
@@ -413,8 +416,8 @@ function frame(ts) {
   if (off) { g.fillStyle = 'rgba(10,12,26,.6)'; g.fillRect(BX + 2, ROOF, BW - 4, FH * 7 - 6); } // PC sem sinal: luzes apagadas
 
   // relógio de verdade na sala de espera
-  const d = new Date(), cx = EX - 26, cy = ROOF + 4 * FH + 24, hand = (ang, r, w) => L(g, INK, w, [cx, cy], [cx + Math.sin(ang) * r, cy - Math.cos(ang) * r]);
-  O(g, cx, cy, 16, INK); O(g, cx, cy, 13.5, '#fff'); hand(((d.getHours() % 12) + d.getMinutes() / 60) * Math.PI / 6, 7, 2.2); hand(d.getMinutes() * Math.PI / 30, 11, 1.5);
+  const [lh, lm] = lisboa(), cx = EX - 26, cy = ROOF + 4 * FH + 24, hand = (ang, r, w) => L(g, INK, w, [cx, cy], [cx + Math.sin(ang) * r, cy - Math.cos(ang) * r]);
+  O(g, cx, cy, 16, INK); O(g, cx, cy, 13.5, '#fff'); hand(((lh % 12) + lm / 60) * Math.PI / 6, 7, 2.2); hand(lm * Math.PI / 30, 11, 1.5);
 
   for (const a of actors.values()) { // caminhada e elevador
     const q = a.path[0]; if (!q) continue;
@@ -431,7 +434,7 @@ function frame(ts) {
   const cy2 = chao(cab); R(g, EX + 5, cy2 - 60 * S, 40, 62 * S, '#f2c879', 3); R(g, EX + 8, cy2 - 57 * S, 34, 56 * S, '#fff3d6', 2);
 
   morcego(EX - 58, chao(6) - 33, S, t, off ? 'cochila' : 'digita'); // recepcionista
-  if (BW > 500) morcego(EX - 128, chao(1) - 2, S, t + 2, off ? 'cochila' : 'digita'); // expedição
+  if (BW > 500) morcego(EX - 128, chao(1) - 2, S, t + 2, off ? 'cochila' : 'digita'); // caixa
   central(t);
   const list = [...actors.values()].sort((a, b) => (b.back ? 1 : 0) - (a.back ? 1 : 0));
   for (const a of list) pessoa(a, t);

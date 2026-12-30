@@ -2,8 +2,8 @@
 const assert = require('assert');
 const escritorio = require('../public/escritorio.js');
 const N = new Date(2026, 11, 7, 14).getTime(), MIN = 60e3, H = 60 * MIN, D = 24 * H;
-const A = '5511900000001', a = A + '@c.us', got = { [`${a}|${A}|Recebeu funil`]: String(N - H) };
-const run = (o, now = N) => escritorio({ state: { seen: now, jobs: [] }, msgs: [], chats: [], tags: {}, leads: {}, lf: {}, orders: [], fu: [], fq: [], ...o }, now);
+const A = '351910000001', a = A + '@c.us', got = { [`${a}|${A}|Recebeu funil`]: String(N - H) };
+const run = (o, now = N) => escritorio({ state: { seen: now, jobs: [] }, msgs: [], chats: [], tags: {}, leads: {}, lf: {}, vendas: [], fu: [], fq: [], ...o }, now);
 const chat = (id, me, t = N - MIN, name = '') => ({ chatId: id, me: me ? 1 : undefined, t, name, body: 'oi' });
 const tag = (n, t = N) => ({ [`${a}|${A}|${n}`]: String(t) });
 const job = (who, o) => ({ state: { seen: N, jobs: [{ who, funnel: 'F', state: 'running', status: 'Digitando…', done: 1, total: 3, ...o }] } });
@@ -14,29 +14,35 @@ floor({ leads: { 'x@lid': `${N - H}|${A}` }, tags: got, chats: [chat(a, 1)] }, '
 assert(floor({ tags: got, chats: [chat(a, 0)] }, 'atendimento', 'o lead respondeu').vez);
 floor({ leads: { [a]: `${N}|${A}` }, chats: [chat(a, 0)] }, 'recepcao', 'acabou de chegar');
 floor({ leads: { [a]: `${N - 3 * H}|${A}` }, chats: [chat(a, 0)] }, 'atendimento', 'sem funil, mas esperando há horas');
-floor({ tags: got, chats: [chat(a, 1)], ...job('+55 11 90000-0001') }, 'central', 'envio casado pelo telefone');
+floor({ tags: got, chats: [chat(a, 1)], ...job('+351 910 000 001') }, 'central', 'envio casado pelo telefone');
 floor({ tags: got, chats: [chat(a, 1, N, 'Maria')], ...job('maria') }, 'central', 'envio casado pelo nome único');
 floor({ tags: got, chats: [chat(a, 1)], ...job('+' + A, { status: 'Esperando o cliente responder' }) }, 'espera', 'funil esperando resposta');
 floor({ tags: got, chats: [chat(a, 1)], state: { ...job('+' + A).state, seen: N - 3 * MIN } }, 'espera', 'PC sem sinal: o envio não vale');
 floor({ tags: { ...tag('Quer comprar', N - H), ...tag('Objeção: Desistência') } }, 'rua', 'desistiu depois');
 floor({ tags: { ...tag('Quer comprar'), ...tag('Objeção: Desistência', N - H) } }, 'negociacao', 'voltou a querer');
 floor({ tags: tag('Etiqueta minha') }, 'negociacao', 'etiqueta criada à mão');
-floor({ tags: tag('Pedido agendado', N - 30 * D) }, 'expedicao', 'pedido antigo não vai para o arquivo');
-floor({ tags: tag('Quer comprar'), orders: [{ id: 1, t: N, chat: a, st: 'done', valor: 10 }] }, 'entregue', 'pedido entregue');
-floor({ orders: [{ id: 1, t: N, chat: a, st: 'lost', valor: 10 }] }, 'rua', 'pedido perdido');
+floor({ tags: tag('Comprou', N - 30 * D) }, 'cliente', 'cliente antigo não vai para o arquivo');
+const V = (st, o) => ({ id: 'HP' + st, t: N, chat: a, st, valor: 47, moeda: 'EUR', ...o });
+floor({ tags: tag('Quer comprar'), vendas: [V('done')] }, 'cliente', 'pagou');
+floor({ vendas: [V('done', { t: N - H }), V('fail')] }, 'cliente', 'segunda tentativa recusada não tira o cliente');
+floor({ vendas: [V('fail')] }, 'checkout', 'cartão recusado');
+floor({ vendas: [V('open', { t: N - 8 * D })] }, 'rua', 'pagamento pendente há 8 dias');
+floor({ tags: tag('Comprou'), vendas: [V('lost')] }, 'rua', 'reembolso');
+assert(floor({ vendas: [V('done', { chat: undefined, cliente: 'Rita' })] }, 'cliente', 'venda sem conversa aparece').solta);
+assert.equal(run({ chats: [chat('5511900000003@c.us', 0)] }).people.length, 0, 'número do Brasil fica de fora'); ok++;
 floor({ tags: tag('Recebeu funil', N - 8 * D) }, 'rua', 'parado há 8 dias');
 const plan = { id: 'p', at: N + H, st: 'on' };
 const p = floor({ tags: tag('Recebeu funil', N - 8 * D), fu: [{ t: 1, chatId: 'x@lid', phone: A, plans: [plan] }, { t: 2, chatId: 'x@lid', phone: A, plans: [plan] }] }, 'espera', 'follow-up programado segura o lead');
 assert.equal(p.plans.length, 1); assert.equal(p.next, N + H);
 floor({ fq: [{ chatId: a, phone: A, plan: { ...plan, st: 'fila' } }] }, 'espera', 'follow-up a caminho do PC');
 
-let r = run({ chats: [chat(a, 1, N, 'Maria'), chat('5511900000002@c.us', 1, N, 'Maria')], ...job('Maria') });
+let r = run({ chats: [chat(a, 1, N, 'Maria'), chat('351910000002@c.us', 1, N, 'Maria')], ...job('Maria') });
 assert.deepEqual(r.people.map((x) => x.floor), ['espera', 'espera', 'central'], 'nome repetido: visitante, sem adivinhar'); assert(r.people[2].guest); ok++;
 const two = { state: { seen: N, jobs: [job('A').state.jobs[0], job('Zé').state.jobs[0]] } };
 assert.equal(run(two).jobs[1].k, run(job('Zé')).jobs[0].k, 'visitante é o mesmo quando outro envio termina'); ok++;
 r = run({ ...job('Você (teste)') }); assert(r.jobs[0].test && r.people[0].guest); ok++;
-r = run({ leads: { [a]: `${N}|${A}` }, orders: [{ id: 1, t: N, st: 'open', valor: 100, comissao: null }, { id: 2, t: N, st: 'lost', valor: 50 }, { id: 3, t: N - D, st: 'done', valor: 9 }, { id: 4, t: N - D, st: 'open', valor: 9 }] });
-assert.deepEqual([r.hoje, r.recorde, r.caixas], [{ leads: 1, pedidos: 1, comissao: 50 }, 2, 1], 'placar'); ok++;
+r = run({ leads: { [a]: `${N}|${A}` }, vendas: [V('done'), V('lost'), V('open'), V('done', { t: N - D, chat: undefined }), V('done', { t: N - D })] });
+assert.deepEqual([r.hoje, r.recorde, r.mes], [{ leads: 1, vendas: 1, valor: { EUR: 47 } }, 2, 3], 'placar'); ok++;
 assert.equal(run({ state: null }).online, false);
 
 // rota: só comandos de leitura, sem conversa nem nome do cônjuge no retorno
