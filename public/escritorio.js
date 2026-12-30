@@ -33,7 +33,7 @@ function escritorio(raw, now) {
     const tel = /^\+?[\d\s()-]{8,}$/.test(j.who || '') && dig(j.who), who = norm(j.who);
     const hit = job.test || !who || who === 'conversa' || running.filter((x) => norm(x.who) === who).length > 1 ? [] : all.filter((p) => (tel ? p.phone === tel : norm(p.name) === who));
     if (hit.length === 1) { job.k = hit[0].k; hit[0].job = job; return job; }
-    job.k = 'job:' + i + ':' + who;
+    job.k = 'job:' + who + ':' + running.slice(0, i).filter((x) => norm(x.who) === who).length; // não depende da posição: a lista anda quando outro envio termina
     guests.push({ k: job.k, guest: true, name: job.test ? 'Teste' : j.who || 'Visitante', phone: '', t: now, tags: {}, plans: [], job, floor: 'central' });
     return job;
   });

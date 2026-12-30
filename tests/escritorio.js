@@ -32,6 +32,8 @@ floor({ fq: [{ chatId: a, phone: A, plan: { ...plan, st: 'fila' } }] }, 'espera'
 
 let r = run({ chats: [chat(a, 1, N, 'Maria'), chat('5511900000002@c.us', 1, N, 'Maria')], ...job('Maria') });
 assert.deepEqual(r.people.map((x) => x.floor), ['espera', 'espera', 'central'], 'nome repetido: visitante, sem adivinhar'); assert(r.people[2].guest); ok++;
+const two = { state: { seen: N, jobs: [job('A').state.jobs[0], job('Zé').state.jobs[0]] } };
+assert.equal(run(two).jobs[1].k, run(job('Zé')).jobs[0].k, 'visitante é o mesmo quando outro envio termina'); ok++;
 r = run({ ...job('Você (teste)') }); assert(r.jobs[0].test && r.people[0].guest); ok++;
 r = run({ leads: { [a]: `${N}|${A}` }, orders: [{ id: 1, t: N, st: 'open', valor: 100, comissao: null }, { id: 2, t: N, st: 'lost', valor: 50 }, { id: 3, t: N - D, st: 'done', valor: 9 }, { id: 4, t: N - D, st: 'open', valor: 9 }] });
 assert.deepEqual([r.hoje, r.recorde, r.caixas], [{ leads: 1, pedidos: 1, comissao: 50 }, 2, 1], 'placar'); ok++;

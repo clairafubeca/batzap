@@ -44,7 +44,8 @@ A extensão baixa o áudio do WhatsApp Web, converte para WAV e envia em pedaço
 
 ## Escritório: mapa vivo
 No topo do painel, **Escritório** abre um prédio em corte. Pessoas são leads, morcegos são a automação e cada andar é uma etapa: Recepção, Central de envios, Sala de espera, Atendimento, Negociação, Expedição e Entregues. A barra sobre a cabeça é a paciência: esvazia em 2 h sem a sua resposta. Só mostra, não envia nada.
-- Os envios aparecem com até 50 s de atraso; mensagens de leads, com até 20 s.
+- Mensagens de leads aparecem em até 30 s e envios em até 1 min. Follow-ups programados e situação da entrega, em até 10 min; a entrega só é consultada na Hyppe quando a aba Vendas é aberta.
+- Evite deixar aberto dia e noite: cada leitura conta na cota grátis do Upstash.
 - Os follow-ups da tela *Follow-ups* (etapas) e a posição de cada lead no remarketing ficam só na extensão e não aparecem.
 
 ## Despertador: PC caiu
