@@ -51,10 +51,10 @@ Só em conversas com número do Brasil, o botão de caixa abre **Agendar pedido*
 A extensão baixa o áudio do WhatsApp Web, converte para WAV e envia em pedaços para `POST /api/audio`. O celular baixa o arquivo com `GET /api/audio?id=...` (cabeçalho `x-zf-key`) e toca no player da conversa. Os arquivos ficam 24 h no Redis. Áudios com mais de 3 minutos não são enviados.
 
 ## Escritório: mapa vivo
-Só da operação de Portugal: números do Brasil ficam de fora. No topo do painel, **Escritório** abre a Casa da Meia-Lua, uma casa lisboeta em corte, em 3D. Pessoas são leads, morcegos são a automação e cada andar é uma etapa: Recepção, Central de envios, Sala de espera, Atendimento, Negociação, Checkout (pagamento pendente ou recusado) e Clientes. A barra sobre a cabeça é a paciência: esvazia em 2 h sem a sua resposta. Só mostra, não envia nada.
+Só da operação de Portugal: números do Brasil ficam de fora. No topo do painel, **Escritório** abre uma planta em pixel art, vista de frente, no escuro do painel. Cada pessoa é um lead e as salas seguem o funil: Recepção, Central de envios, Sala de espera, Atendimento, Negociação, Checkout (pagamento pendente ou recusado) e Clientes. Nome em azul espera a sua resposta; em vermelho, algo falhou. Computador ligado na Central é um funil sendo enviado. Só mostra, não envia nada.
 - Mensagens de leads aparecem em até 30 s e envios em até 1 min. Vendas, na leitura seguinte (até 30 s). Follow-ups programados, em até 10 min.
-- Toque na placa de um andar para aproximar, em alguém para ver a ficha. A lista **Agora** põe em ordem quem precisa de você: pagamento recusado, mensagem sem resposta, follow-up que não saiu, pagamento pendente há mais de 1 h.
-- O 3D usa a placa de vídeo do aparelho: cai de qualidade sozinho se ficar lento, para com a aba escondida e, sem WebGL, fica só a lista.
+- Toque em alguém para ver a ficha ou na sala para ver a lista. **Agora**, no alto, põe em ordem quem precisa de você: pagamento recusado, mensagem sem resposta, follow-up que não saiu, pagamento pendente há mais de 1 h.
+- Em sala cheia, um ponto azul substitui o nome. A placa mostra o total, mesmo quando nem todos cabem no desenho.
 - Evite deixar aberto dia e noite: cada leitura conta na cota grátis do Upstash.
 - Os follow-ups da tela *Follow-ups* (etapas) e a posição de cada lead no remarketing ficam só na extensão e não aparecem.
 

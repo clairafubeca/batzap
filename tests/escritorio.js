@@ -63,7 +63,7 @@ assert.equal(run({ state: null }).online, false);
   assert.deepEqual(nomes(M(lista, { online: false })), ['fail0', 'fala21', 'fala11', 'plano2', 'pend3'], 'follow-up vencido com o PC fora'); ok++;
   const antes = M([P('x'), P('y')]), depois = M([P('x', { floor: 'cliente', venda: V('done') }), P('y', { tags: { 'Objeção: Preço': N }, job: { done: 2 } })], { jobs: [{ k: 'y', done: 2 }] });
   assert.deepEqual(escritorio.acontecimentos(null, depois, []), [], '1ª leitura não anima'); ok++;
-  assert.deepEqual(escritorio.acontecimentos(antes, depois, []).map((e) => e.k + e.tipo + (e.texto || '')), ['xvenda', 'xfalaComprei', 'yfalaPreço', 'yetapa']); ok++;
+  assert.deepEqual(escritorio.acontecimentos(antes, depois, []).map((e) => e.k + e.tipo + (e.texto || '')), ['xvenda', 'xfalaComprou', 'yfalaPreço', 'yetapa']); ok++;
   assert.deepEqual(escritorio.acontecimentos(depois, depois, []), [], 'nada mudou'); ok++;
 }
 console.log(`escritório: ${ok} ok`);

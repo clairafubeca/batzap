@@ -1,0 +1,3 @@
+// Gerado por scripts/arte-escritorio.py: recorte de cada móvel em escritorio.png, [x, y, largura, altura].
+// Pessoas: 12 folhas de 128x96, 4 por linha; em cada uma, linhas = frente, costas, direita; colunas = anda 1-3, digita 1-2, lê 1-2, sentado.
+export const MOVEL = {"plantaG":[0,288,32,40],"mesa":[32,288,44,21],"balcao":[76,288,32,21],"centro":[108,288,28,25],"pcOn1":[136,288,16,23],"pcOn2":[152,288,16,23],"pcOff":[168,288,16,23],"pcCostas":[184,288,16,17],"livros":[200,288,32,18],"quadro":[232,288,28,16],"relogio":[260,288,12,10],"planta":[272,288,15,31],"planta2":[287,288,16,29],"sofa":[303,288,32,16],"cadeira":[335,288,12,16],"cadeiraLado":[347,288,12,16],"banco":[359,288,12,12],"estante":[371,288,32,10],"lixo":[403,288,10,13],"cafe":[413,288,8,7]};

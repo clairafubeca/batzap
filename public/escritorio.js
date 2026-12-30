@@ -1,7 +1,7 @@
-// Regras do Escritório: transforma os dados crus em pessoas, cada uma em um único andar. A cena 3D fica em escritorio3d/ e a interface em escritorio.html.
+// Regras do Escritório: transforma os dados crus em pessoas, cada uma em um único andar. A cena fica em escritorio-cena.js e a interface em escritorio.html.
 // Operação de Portugal: números do Brasil ficam de fora, a não ser que tenham comprado. Vendas: Hotmart (zf:vendas).
 // raw: { state, msgs, chats, tags, leads, lf, vendas, fu, fq }. Pessoa = chatIds do mesmo telefone (@lid e @c.us contam uma vez).
-const ANDARES = ['cliente', 'checkout', 'negociacao', 'atendimento', 'espera', 'central', 'recepcao']; // de cima para baixo; 'rua' = fora do prédio
+const ANDARES = ['cliente', 'checkout', 'negociacao', 'atendimento', 'espera', 'central', 'recepcao']; // do fim para o começo do funil; 'rua' = fora do escritório
 function escritorio(raw, now) {
   const HOUR = 3600e3, IDLE = 7 * 24 * HOUR, SYS = /^(Recebeu funil|Remarketing \d+)$/, LEAD = /@(c\.us|lid)$/;
   const dig = (s) => String(s || '').replace(/\D/g, ''), norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
@@ -100,15 +100,15 @@ function acontecimentos(old, M, news) {
   for (const e of news) {
     const fim = e.k === 'job' && !e.bad && e.chatId; // funil curto termina entre duas leituras: só o aviso de fim conta que ele existiu
     const p = (fim || (e.k === 'msg' && !e.me)) && M.people.find((x) => x.last && x.last.chatId === e.chatId);
-    if (p) ev.push({ tipo: 'fala', k: p.k, texto: fim ? e.title : e.body || KL[e.kind] || 'Mídia', cor: fim ? '#1f4e9e' : '' });
+    if (p) ev.push({ tipo: 'fala', k: p.k, texto: fim ? e.title : e.body || KL[e.kind] || 'Mídia', cor: fim ? 'info' : '' });
   }
   for (const p of M.people) {
     const o = was.get(p.k), nova = (re) => Object.keys(p.tags).find((t) => re.test(t) && !(o && o.tags[t]));
     const obj = nova(/^Objeção: /), rmk = nova(/^Remarketing \d+$/), oj = old.jobs.find((x) => x.k === p.k);
-    if (o && obj) ev.push({ tipo: 'fala', k: p.k, texto: obj.slice(9), cor: '#a3283f' });
-    if (o && rmk) ev.push({ tipo: 'fala', k: p.k, texto: rmk, cor: '#1f4e9e' });
-    if (p.floor === 'checkout' && (!o || o.floor !== 'checkout')) ev.push({ tipo: 'fala', k: p.k, texto: p.venda.st === 'fail' ? 'Pagamento não passou' : 'Pagamento pendente', cor: '#8a4b12' });
-    if (p.floor === 'cliente' && (!o || o.floor !== 'cliente')) ev.push({ tipo: 'venda', k: p.k, venda: p.venda }, { tipo: 'fala', k: p.k, texto: 'Comprei', cor: '#1f5146' });
+    if (o && obj) ev.push({ tipo: 'fala', k: p.k, texto: obj.slice(9), cor: 'bad' });
+    if (o && rmk) ev.push({ tipo: 'fala', k: p.k, texto: rmk, cor: 'info' });
+    if (p.floor === 'checkout' && (!o || o.floor !== 'checkout')) ev.push({ tipo: 'fala', k: p.k, texto: p.venda.st === 'fail' ? 'Pagamento não passou' : 'Pagamento pendente', cor: 'warn' });
+    if (p.floor === 'cliente' && (!o || o.floor !== 'cliente')) ev.push({ tipo: 'venda', k: p.k, venda: p.venda }, { tipo: 'fala', k: p.k, texto: 'Comprou', cor: 'ok' });
     if (p.job && p.job.done > (oj ? oj.done : 0)) ev.push({ tipo: 'etapa', k: p.k, mesa: M.jobs.findIndex((x) => x.k === p.k) });
   }
   return ev;

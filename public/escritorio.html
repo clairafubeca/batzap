@@ -1,87 +1,75 @@
 <!doctype html>
-<html lang="pt-BR" data-turno="dia">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fbf6ea">
+<meta name="theme-color" content="#141415">
+<meta name="color-scheme" content="dark">
+<title>Escritório · BatZap</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
-<title>Casa da Meia-Lua · BatZap</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <style>
-:root{--bg:#fbf6ea;--card:#fffdf7;--raise:#f1e8d4;--hair:#e2d4b6;--t1:#1b1e3c;--t2:#55526a;--t3:#6d687c;--acc:#1f4e9e;--on:#fff;--ok:#1f7a4d;--warn:#8a4b12;--bad:#a3283f;--ouro:#9a6a1c;
---serif:"Newsreader",Georgia,serif;--sans:"Geist",ui-sans-serif,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
-[data-turno=tarde],[data-turno=noite]{--bg:#15183a;--card:#1c2049;--raise:#262b5c;--hair:#3a3f74;--t1:#f4e6c8;--t2:#c3bcd0;--t3:#a49fbd;--acc:#e2b566;--on:#1b1e3c;--ok:#6fd0a0;--warn:#f0b26a;--bad:#ff9a9f;--ouro:#e2b566}
+/* mesmas cores do painel (index.html), sempre no escuro */
+:root{color-scheme:dark;--bg:#141415;--card:#19191b;--raise:#232325;--hair:rgba(237,237,237,.1);--t1:#ededed;--t2:#a1a1a6;--t3:#85858b;--acc:#4d9bff;--on:#06121f;--ok:#4cc38a;--warn:#d9a441;--bad:#f0686c;
+--sans:"Geist",ui-sans-serif,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--t1);font:400 15px/22px var(--sans);-webkit-font-smoothing:antialiased}
-[data-turno=tarde],[data-turno=noite]{color-scheme:dark}
+body{display:flex;flex-direction:column}
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:left}a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}[hidden]{display:none!important}
 .so{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#cena{position:fixed;inset:0;overflow:hidden;background:#d5dfe2}[data-turno=tarde] #cena{background:#c08487}[data-turno=noite] #cena{background:#1d2048}
-#cena canvas{display:block}
 /* barra do alto */
-.topo{position:fixed;z-index:4;top:0;left:0;right:0;padding:env(safe-area-inset-top) 0 0;background:var(--bg);border-bottom:1px solid var(--hair)}
-.topo .in{height:56px;display:flex;align-items:center;gap:4px;padding:0 8px 0 12px}
-.marca{display:flex;align-items:center;gap:10px;min-height:44px;margin-right:auto;min-width:0}.marca svg{width:34px;height:34px;flex:none}
-.marca b{display:block;font:600 18px/20px var(--serif);white-space:nowrap}.marca span span{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--t2);white-space:nowrap}
+.topo{flex:none;padding:env(safe-area-inset-top) 0 0;border-bottom:1px solid var(--hair);display:flex;flex-wrap:wrap;align-items:center}
+.marca{display:flex;align-items:center;gap:8px;height:56px;padding:0 12px 0 16px;font-size:17px;line-height:1;font-weight:600}.marca svg{width:30px;height:15px;fill:var(--acc);flex:none}
+.pc{display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px;color:var(--t2);white-space:nowrap}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--bad);flex:none}.dot.on{background:var(--ok)}
-.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;flex:none}.ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.placar{display:flex;gap:0;padding:0 12px 8px;overflow-x:auto;scrollbar-width:none}
-.placar div{flex:none;padding:0 14px;border-left:1px solid var(--hair)}.placar div:first-child{padding-left:0;border:0}
-.placar b{display:block;font:500 16px/20px var(--mono);font-variant-numeric:tabular-nums}.placar span{display:block;font-size:12px;line-height:16px;color:var(--t2);white-space:nowrap}
-.aviso{padding:8px 12px;font-size:13px;line-height:18px;background:var(--raise)}
-/* painel: gaveta no celular, coluna no PC */
-#painel{position:fixed;z-index:3;left:0;right:0;bottom:0;max-height:66dvh;display:flex;flex-direction:column;background:var(--bg);border-top:1px solid var(--ouro);border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}
-#painel.fechado .corpo{display:none}#painel:not(.fechado){height:66dvh}
-.cab{display:flex;align-items:center;gap:8px;min-height:60px;padding:8px 8px 8px 16px;width:100%}
-.cab h2{margin:0;font:600 20px/24px var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cab .tx{flex:1;min-width:0}.cab .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.corpo{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 12px 16px}
+.placar{display:flex;gap:24px;padding:0 24px;font-size:13px;color:var(--t2);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.placar b{font:500 14px/20px var(--mono);font-variant-numeric:tabular-nums;color:var(--t1);margin-right:6px}
+.ferr{margin-left:auto;display:flex;align-items:center;gap:4px;padding-right:8px}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;flex:none;color:var(--t2)}.ib:hover{background:var(--raise);color:var(--t1)}.ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.acoes{height:44px;padding:0 14px;border-radius:10px;background:var(--raise);font-size:13px;font-weight:500;white-space:nowrap}.acoes b{font:500 13px/20px var(--mono);color:var(--acc);margin-left:8px}.acoes[aria-expanded=true]{box-shadow:inset 0 0 0 1px var(--acc)}
+.aviso{flex-basis:100%;padding:8px 16px;font-size:13px;line-height:18px;background:var(--raise);color:var(--t2)}
+/* cena */
+#cena{flex:1;min-height:0;position:relative;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;display:grid;place-items:safe center}
+.mundo{position:relative;overflow:hidden}.mundo canvas{display:block;image-rendering:pixelated}
+.placa3{position:absolute;left:0;top:0;height:26px;padding:0 9px;border-radius:6px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--hair);font-size:12px;line-height:26px;font-weight:500;white-space:nowrap}
+.placa3::after{content:"";position:absolute;inset:-9px 0}.placa3 i{font:500 12px/26px var(--mono);margin-left:8px;color:var(--t3)}.placa3.vez i{color:var(--acc)}.placa3:hover{background:var(--raise)}.placa3[aria-current=true]{box-shadow:inset 0 0 0 1px var(--acc)}
+.nome3,.fala3{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap}
+.nome3{translate:-50% 0;padding:0 6px;border-radius:4px;background:#141415d9;color:var(--t2);font-size:11px;line-height:17px;font-weight:500}.nome3.vez{background:var(--acc);color:var(--on)}.nome3.ruim{background:var(--bad);color:#1c0506}.nome3.sel{background:var(--t1);color:var(--bg)}
+.fala3{padding:0 8px;border-radius:6px;background:var(--raise);box-shadow:0 0 0 1px var(--hair);font-size:12px;line-height:24px}.fala3.info{color:var(--acc)}.fala3.ok{color:var(--ok)}.fala3.warn{color:var(--warn)}.fala3.bad{color:var(--bad)}
+/* cartão: abre ao lado de quem foi tocado; no celular, sobe de baixo */
+#painel{position:fixed;z-index:4;left:0;right:0;bottom:0;max-height:66dvh;display:flex;flex-direction:column;background:var(--card);border-top:1px solid var(--hair);border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.cab{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 16px}.cab h2{margin:0;font-size:15px;line-height:22px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;outline:0}.cab .tx{flex:1;min-width:0}.cab .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#volta:not([hidden]){margin-left:-12px}
+.corpo{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 0 8px}
 .sub{font-size:13px;line-height:19px;color:var(--t2);overflow-wrap:anywhere}
-.btn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border-radius:10px;background:var(--acc);color:var(--on);font-weight:600}.btn.sec{min-height:44px;background:var(--raise);color:var(--t1);font-weight:500}
-.card{background:var(--card);border:1px solid var(--hair);border-radius:12px;overflow:hidden;margin:0 0 12px}
-.row{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:9px 12px;border-top:1px solid var(--hair)}.row:first-child{border-top:0}
-.row .tx{flex:1;min-width:0}.row b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.row.solta .sub{-webkit-line-clamp:6}
+.btn{display:flex;align-items:center;justify-content:center;height:44px;margin:12px 16px;border-radius:10px;background:var(--acc);color:var(--on);font-weight:500}
+.card{border-top:1px solid var(--hair)}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 16px;border-top:1px solid var(--hair)}.row:first-child{border-top:0}
+.row .tx{flex:1;min-width:0}.row b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.row.solta .sub{-webkit-line-clamp:6}.row.solta b{white-space:normal}
 button.row:hover{background:var(--raise)}
 .meta{font:400 12px/16px var(--mono);color:var(--t3);flex:none}
-.selo{width:10px;height:10px;flex:none;transform:rotate(45deg);background:var(--t3)}.n0,.n2{background:var(--bad)}.n1{background:var(--acc)}.n3{background:var(--warn)}
-.t0,.t2{color:var(--bad)}.t1{color:var(--acc)}.t3{color:var(--warn)}
-.campo{width:100%;height:48px;padding:0 14px;border:1px solid var(--hair);border-radius:10px;background:var(--card);font-size:16px;margin-bottom:12px}
-.vazio{padding:20px 8px;color:var(--t2);text-align:center}
-details{font-size:13px;line-height:20px;color:var(--t2);padding:4px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
-.oi{padding:14px 16px;border-color:var(--ouro)}.oi p{margin:0 0 12px}
-#faixa{position:fixed;z-index:5;left:50%;top:calc(env(safe-area-inset-top) + 118px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);padding:6px 6px 6px 16px;border-radius:12px;background:#f4e6c8;color:#1b1e3c;border:2px solid #d9a85b;font-weight:600}
-#faixa button{min-height:44px;padding:0 14px;border-radius:8px;background:#1b1e3c;color:#f4e6c8}
-/* etiquetas sobre a cena */
-.placas{position:absolute;inset:0;pointer-events:none}
-.placa3{position:absolute;left:0;top:0;pointer-events:auto;height:24px;padding:0 9px;border:2px solid #1f4e9e;border-radius:6px;background:#fbf6ea;color:#16336b;font:600 13px/20px var(--serif);white-space:nowrap}
-.placa3::after{content:"";position:absolute;inset:-12px -8px}.placa3 i{font:500 13px/20px var(--mono);margin-left:7px;color:#a3283f}.placa3[aria-current=true]{background:#16336b;color:#fbf6ea}.placa3[aria-current=true] i{color:#f2c879}
-.nome3,.fala3{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap}
-.nome3{margin:-20px 0 0;translate:-50% 0;padding:0 6px;border-radius:6px;background:#15183ad9;color:#f4e6c8;font:500 12px/18px var(--sans)}.nome3.vez{background:#f4e6c8;color:#1b1e3c}.nome3.ruim{background:#a3283f;color:#fff}
-.fala3{padding:5px 11px;border-radius:12px 12px 12px 3px;background:#fffdf7;color:#1b1e3c;border:1.5px solid #1b1e3c;font:500 13px/18px var(--sans)}.fala3.cor{background:var(--c);color:#fff;border-color:#fffdf7}
-@media(min-width:900px){
- .topo{right:360px;border:0;background:none;pointer-events:none}.topo .in{padding:12px 16px;height:80px}.topo .in>*{pointer-events:auto}
- .topo .marca,.topo .ib{background:var(--bg);border:1px solid var(--hair)}.topo .marca{padding:4px 16px 4px 10px;border-radius:14px}.topo .ib{margin-left:4px}
- .aviso{margin:0 16px;border-radius:10px;border:1px solid var(--hair);pointer-events:auto}
- #painel{left:auto;top:0;width:360px;height:auto!important;max-height:none;border:0;border-left:1px solid var(--ouro);border-radius:0}#painel.fechado .corpo{display:block}#abre{display:none}
- .placar{position:static;flex-wrap:wrap;padding:16px 16px 12px;border-bottom:1px solid var(--hair);row-gap:10px}
- #faixa{left:calc((100% - 360px)/2);top:92px}
-}
+.selo{width:8px;height:8px;border-radius:50%;flex:none;background:var(--t3)}.n0,.n2{background:var(--bad)}.n1{background:var(--acc)}.n3{background:var(--warn)}
+.t0,.t2{color:var(--bad)}.t1{color:var(--acc)}.t3{color:var(--warn)}.urg{margin:0;padding:0 16px 12px;font-size:13px;font-weight:500}
+.campo{width:calc(100% - 32px);height:44px;margin:4px 16px 12px;padding:0 12px;border:0;border-radius:10px;background:var(--raise);font-size:16px}
+.vazio{margin:0;padding:20px 16px;color:var(--t2);text-align:center;font-size:13px}
+details{font-size:13px;line-height:20px;color:var(--t2);padding:0 16px;border-top:1px solid var(--hair)}summary{min-height:44px;display:flex;align-items:center;cursor:pointer}details p{margin:0 0 12px}
+#faixa{position:fixed;z-index:5;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);padding:4px 4px 4px 16px;border-radius:12px;background:var(--card);box-shadow:0 0 0 1px var(--hair),0 8px 32px rgba(0,0,0,.5);font-size:13px}
+#faixa::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}#faixa button{height:44px;padding:0 14px;border-radius:8px;color:var(--acc);font-weight:500}
+@media(max-width:899px){.placar{order:3;flex-basis:100%;padding:0 16px 10px;gap:20px}.pc span:last-child{max-width:96px;overflow:hidden;text-overflow:ellipsis}.marca{padding-right:10px}.marca span{display:none}body:has(#painel:not([hidden])) .mundo{margin-bottom:62dvh}}
+@media(min-width:900px){#painel{right:auto;bottom:auto;width:340px;max-height:min(560px,calc(100dvh - 72px));border:1px solid var(--hair);border-radius:16px}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<symbol id="i-lua" viewBox="0 0 64 64"><path d="M32 2 62 32 32 62 2 32Z" fill="#16336B" stroke="#D9A85B" stroke-width="2.5"/><path d="M37 12a20 20 0 1 0 14 28A17 17 0 0 1 37 12Z" fill="#F4E6C8"/><path d="M30 31q4-5 8-2l2-3 2 3q4-3 8 2-4-1-5 3-3-2-5 2-2-4-5-2-1-4-5-3Z" fill="#D9A85B"/></symbol>
-<symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol><symbol id="i-pausa" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol><symbol id="i-anda" viewBox="0 0 24 24"><path d="M8 5v14l11-7Z"/></symbol>
-<symbol id="i-volta" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol><symbol id="i-sobe" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></symbol><symbol id="i-desce" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol></svg>
-<header class="topo" id="topo"><div class="in"><a class="marca" href="/" aria-label="Casa da Meia-Lua. Voltar ao painel"><svg aria-hidden="true"><use href="#i-lua"/></svg><span><b>Casa da Meia-Lua</b><span><i class="dot" id="dot"></i><span id="stt">Conectando</span></span></span></a>
-<button class="ib" id="lupa" aria-label="Buscar lead"><svg aria-hidden="true"><use href="#i-busca"/></svg></button><button class="ib" id="pausa" aria-pressed="false" aria-label="Pausar animação"><svg aria-hidden="true"><use href="#i-pausa"/></svg></button></div>
-<div class="placar" id="placar"></div><div class="aviso" id="aviso" role="status" hidden></div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-bat" viewBox="0 6 24 12"><path d="M11.89 17.46C11.81 17.08 11.44 16.30 11.01 15.65C10.67 15.14 9.92 14.36 9.48 14.07C8.37 13.34 7.08 13.14 5.73 13.49C5.19 13.62 5.22 13.63 5.13 13.36C5.08 13.22 4.96 12.94 4.86 12.71C4.21 11.33 3.24 10.47 1.93 10.12C1.45 9.99 0.43 9.88 0.16 9.93C-0.05 9.97 -0.04 9.92 0.20 9.62C0.74 8.92 1.62 8.19 2.63 7.58C3.53 7.05 4.78 6.52 5.40 6.41C5.53 6.38 5.55 6.39 5.55 6.48C5.55 6.68 5.78 7.07 6.07 7.38C6.77 8.12 7.98 8.71 9.23 8.89C9.51 8.93 9.81 8.96 9.90 8.96L10.07 8.96L10.07 8.73C10.07 8.44 10.18 7.85 10.31 7.46L10.42 7.15L10.50 7.41C10.62 7.76 10.91 8.32 11.07 8.51L11.20 8.67L11.44 8.58C11.75 8.46 12.29 8.46 12.63 8.58C12.87 8.67 12.89 8.67 12.96 8.59C13.06 8.49 13.28 7.98 13.41 7.58C13.47 7.40 13.53 7.23 13.56 7.21C13.63 7.12 13.93 8.34 13.93 8.75L13.93 8.95L14.32 8.93C16.15 8.85 17.47 8.17 18.52 6.78C18.72 6.52 18.82 6.42 18.89 6.42C18.95 6.42 19.19 6.48 19.41 6.54C20.51 6.86 22.01 7.84 23.15 8.97C23.55 9.37 24.00 9.91 24.00 10.00C24.00 10.02 23.90 10.02 23.78 10.00C23.39 9.93 22.56 9.95 22.20 10.03C21.72 10.13 21.07 10.45 20.66 10.79C20.07 11.26 19.62 11.85 19.01 12.95C18.82 13.28 18.67 13.56 18.66 13.57C18.65 13.57 18.44 13.52 18.18 13.46C17.55 13.29 16.67 13.25 16.09 13.36C15.11 13.56 14.12 14.18 13.37 15.04C12.83 15.68 12.25 16.69 12.02 17.38C11.98 17.51 11.94 17.62 11.93 17.62C11.92 17.62 11.90 17.55 11.89 17.46Z"/></symbol><symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol><symbol id="i-pausa" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol><symbol id="i-anda" viewBox="0 0 24 24"><path d="M8 5v14l11-7Z"/></symbol><symbol id="i-volta" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol><symbol id="i-fecha" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol></svg>
+<header class="topo"><a class="marca" href="/" aria-label="BatZap. Voltar ao painel"><svg aria-hidden="true"><use href="#i-bat"/></svg><span>BatZap</span></a><span class="pc"><i class="dot" id="dot"></i><span id="stt">Conectando</span></span><div class="placar" id="placar"></div>
+<div class="ferr"><button class="acoes" id="acoes" aria-expanded="false" aria-controls="painel">Agora<b>0</b></button><button class="ib" id="lupa" aria-label="Buscar lead"><svg aria-hidden="true"><use href="#i-busca"/></svg></button><button class="ib" id="pausa" aria-pressed="false" aria-label="Pausar animação"><svg aria-hidden="true"><use href="#i-pausa"/></svg></button></div>
+<div class="aviso" id="aviso" role="status" hidden></div></header>
 <main id="cena"></main>
-<section id="painel" class="fechado" aria-label="Leads"><div class="cab"><button class="ib" id="volta" aria-label="Voltar" hidden><svg aria-hidden="true"><use href="#i-volta"/></svg></button><div class="tx"><h2 id="tit" tabindex="-1">Agora</h2><div class="sub" id="subt"></div></div><button class="ib" id="abre" aria-expanded="false" aria-controls="corpo" aria-label="Abrir a lista"><svg aria-hidden="true"><use href="#i-sobe"/></svg></button></div><div class="corpo" id="corpo"></div></section>
+<section id="painel" aria-label="Leads" hidden><div class="cab"><button class="ib" id="volta" aria-label="Voltar" hidden><svg aria-hidden="true"><use href="#i-volta"/></svg></button><div class="tx"><h2 id="tit" tabindex="-1">Agora</h2><div class="sub" id="subt"></div></div><button class="ib" id="fecha" aria-label="Fechar"><svg aria-hidden="true"><use href="#i-fecha"/></svg></button></div><div class="corpo" id="corpo"></div></section>
 <div id="faixa" hidden><span></span><button>Ver</button></div><div class="so" id="vivo" aria-live="polite"></div>
 <script src="escritorio.js"></script>
 <script type="module">
@@ -100,7 +88,6 @@ const quando = (t) => new Date(t).toLocaleString('pt-BR', { day: '2-digit', mont
 const nomeDe = (p) => p.name || (p.phone ? '+' + p.phone : 'Número indisponível');
 const money = (v, c) => (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: /^[A-Z]{3}$/.test(c) ? c : 'EUR' });
 const textoDe = (m) => m.body || KL[m.kind] || 'Mídia';
-const LX = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', hourCycle: 'h23' }), hora = () => +LX.format(new Date()); // a operação é em Portugal: o céu segue Lisboa
 const largo = matchMedia('(min-width: 900px)');
 let quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -151,7 +138,7 @@ let replay = true, cena = null;
 function apply(m, news) {
   const ev = replay ? [] : acontecimentos(M, m, news), semAnimar = replay; replay = false;
   const caiu = M && M.online !== m.online; M = m; placar(); pinta();
-  if (cena) { cena.hora(hora()); cena.aplica(m, ev, semAnimar); }
+  if (cena) cena.aplica(m, ev, semAnimar);
   if (caiu) $('#vivo').textContent = $('#stt').textContent;
   const vs = ev.filter((e) => e.tipo === 'venda');
   if (vs.length) { const p = m.people.find((x) => x.k === vs[0].k), v = p.venda; faixa(vs.length > 1 ? `${vs.length} vendas aprovadas` : ['Venda aprovada', nomeDe(p), v && money(v.valor, v.moeda)].filter(Boolean).join(' · '), () => (vs.length > 1 ? abre({ t: 'sala', k: 'cliente' }) : abreFicha(p))); }
@@ -167,38 +154,43 @@ function troca(el, kids) {
   el.dataset.v = visao; el.replaceChildren(...novo.childNodes); el.scrollTop = y; if (f) { const x = [...el.querySelectorAll('[data-f]')].find((q) => q.dataset.f === f); if (x) x.focus(); }
 }
 function placar() {
-  const s = raw.state, { leads, vendas, valor } = M.hoje, box = (v, t) => h('div', {}, h('b', {}, String(v)), h('span', {}, t));
+  const s = raw.state, { leads, vendas, valor } = M.hoje, box = (v, t) => h('span', {}, h('b', {}, String(v)), t), n = agora(M, now()).length;
   $('#dot').className = 'dot' + (M.online ? ' on' : '');
   $('#stt').textContent = !s ? 'Sem extensão' : !M.online ? 'PC sem sinal há ' + ago(s.seen) : s.wpp ? 'PC online' : 'WhatsApp carregando';
-  troca($('#placar'), [box(Object.entries(valor).map(([c, v]) => money(v, c)).join(' + ') || money(0, 'EUR'), 'vendido hoje'), box(vendas, vendas === 1 ? 'venda hoje' : 'vendas hoje'), box(leads, leads === 1 ? 'lead hoje' : 'leads hoje'),
-    ...(M.recorde ? [box(M.recorde, vendas > M.recorde ? 'recorde anterior, batido' : vendas === M.recorde ? 'recorde igualado' : `recorde · faltam ${M.recorde - vendas + 1}`)] : []), ...(s && s.rmk ? [box(s.rmk, 'no remarketing')] : [])]);
+  $('#acoes b').textContent = n; $('#acoes').setAttribute('aria-label', `Agora: ${n} ${n === 1 ? 'ação' : 'ações'}`);
+  $('#placar').replaceChildren(box(Object.entries(valor).map(([c, v]) => money(v, c)).join(' + ') || money(0, 'EUR'), 'hoje'), box(vendas, vendas === 1 ? 'venda' : 'vendas'), box(leads, leads === 1 ? 'lead novo' : 'leads novos'), ...(s && s.rmk ? [box(s.rmk, 'no remarketing')] : []));
 }
 
-/* ============================== Painel: Agora → andar ou busca → ficha ============================== */
-let pilha = [{ t: 'agora' }], visao = '', aberto = false, termo = '';
+/* ============================== Cartão: Agora, sala, busca → ficha ============================== */
+let pilha = [{ t: 'agora' }], visao = '', aberto = false, raiz = false, termo = ''; // raiz: a lista Agora estava aberta quando a pilha cresceu
 const topoDe = () => pilha[pilha.length - 1], focoDe = () => { const v = topoDe(), k = v.t === 'sala' ? v.k : v.sala; return k && k !== 'rua' ? k : null; };
 /** Uma tela nova entra no histórico: o voltar do celular fecha a ficha, não a página. */
 function abre(v) {
-  if (v.t === 'sala' && topoDe().t === 'sala') pilha[pilha.length - 1] = v; else { pilha.push(v); history.pushState({ n: pilha.length - 1 }, ''); }
-  if (v.t !== 'sala') aberto = true; mostra(v.t !== 'sala');
+  if (v.t === 'sala' && topoDe().t === 'sala') pilha[pilha.length - 1] = v; else { if (pilha.length === 1) raiz = aberto; pilha.push(v); history.pushState({ n: pilha.length - 1 }, ''); }
+  aberto = true; mostra();
 }
-const casa = () => { if (pilha.length > 1) history.go(1 - pilha.length); };
-onpopstate = (e) => { const n = (e.state && e.state.n) || 0; if (n < pilha.length - 1) pilha.length = n + 1; else if (n) return history.go(-n); if (pilha.length === 1) aberto = false; mostra(true); };
-function mostra(foco) { pinta(); if (cena) { cena.foca(focoDe()); cena.reenquadra(); } if (foco) (topoDe().t === 'busca' ? $('#q') || $('#tit') : $('#tit')).focus({ preventScroll: true }); }
+function fecha() { raiz = aberto = false; pilha.length > 1 ? history.go(1 - pilha.length) : mostra(); }
+onpopstate = (e) => { const n = (e.state && e.state.n) || 0; if (n < pilha.length - 1) pilha.length = n + 1; else if (n) return history.go(-n); if (pilha.length === 1) aberto = raiz; mostra(); };
+function mostra() { const v = topoDe(); pinta(); if (cena) cena.foca(aberto ? focoDe() : null, v.p); ancora(); (aberto ? (v.t === 'busca' && $('#q')) || $('#tit') : $('#acoes')).focus({ preventScroll: true }); }
+/** No PC o cartão abre ao lado do que foi tocado, sem cobrir; Agora e busca descem da barra. */
+function ancora() {
+  const e = $('#painel'), v = topoDe(); e.style.left = e.style.top = ''; if (!largo.matches || e.hidden) return;
+  const r = v.t !== 'agora' && v.t !== 'busca' && cena && ((v.p && cena.onde(v.p)) || cena.onde(focoDe())), w = e.offsetWidth, a = e.offsetHeight, W = innerWidth, H = innerHeight;
+  const dir = r && r.x + r.w + 12 + w < W, x = !r ? W - w - 16 : dir ? r.x + r.w + 12 : r.x - w - 12; e.style.left = Math.max(12, x) + 'px'; e.style.top = Math.max(64, Math.min(H - a - 12, r ? r.y : 64)) + 'px';
+}
 const abreFicha = (p) => abre({ t: 'ficha', p: p.k, sala: p.floor === 'rua' ? null : p.floor });
 const tx = (b, sub, cls = 'sub') => h('div', { class: 'tx' }, h('b', {}, b), sub ? h('span', { class: cls }, sub) : '');
 const linha = (b, sub, meta) => h('div', { class: 'row solta' }, tx(b, sub), meta ? h('span', { class: 'meta' }, meta) : '');
 const pessoa = (p, onde) => h('button', { class: 'row', 'data-f': p.k, onclick: () => abreFicha(p) }, tx(nomeDe(p), (onde ? NOME[p.floor] + ' · ' : '') + (p.why || (p.last ? (p.last.me ? 'Você: ' : '') + textoDe(p.last).slice(0, 90) : p.job ? p.job.funnel : p.venda ? VST[p.venda.st] : ''))), h('span', { class: 'meta' }, ago(p.t)));
 // shortcut: mostra os 200 primeiros; paginar se um andar passar disso
 const cartao = (ps, onde) => [h('div', { class: 'card' }, ...ps.slice(0, 200).map((p) => pessoa(p, onde))), ps.length > 200 ? h('p', { class: 'sub' }, `Mostrando 200 de ${ps.length}.`) : ''];
-const andares = () => h('div', { class: 'card' }, ...[...(cena ? [] : ANDARES), 'rua'].map((k) => h('button', { class: 'row', 'data-f': 'andar' + k, onclick: () => abre({ t: 'sala', k }) }, tx(NOME[k], DIZ[k]), h('span', { class: 'meta' }, String(M.people.filter((p) => p.floor === k).length)))));
+const andares = () => h('div', { class: 'card' }, ...[...(cena ? [] : [...ANDARES].reverse()), 'rua'].map((k) => h('button', { class: 'row', 'data-f': 'andar' + k, onclick: () => abre({ t: 'sala', k }) }, tx(NOME[k], DIZ[k]), h('span', { class: 'meta' }, String(M.people.filter((p) => p.floor === k).length)))));
 const VISTAS = {
   agora() {
-    const a = agora(M, now()), oi = !localStorage.getItem('zfcasa');
-    return [a.length ? `Agora: ${a.length} ${a.length === 1 ? 'ação' : 'ações'}` : 'Tudo em dia', a.length ? `${nomeDe(a[0].p)} · ${a[0].texto.toLowerCase()} há ${ago(a[0].t)}`.replace('há agora', 'agora') : M.people.length ? 'Ninguém esperando você' : 'Nenhum lead ainda. O próximo entra pela Recepção.', [
-      oi ? h('div', { class: 'card oi' }, h('p', {}, 'Pessoas são leads. Morcegos são a automação. Quanto mais alto o andar, mais perto da venda. Toque em alguém ou na placa de um andar.'), h('button', { class: 'btn sec', 'data-f': 'oi', onclick: () => { localStorage.setItem('zfcasa', 1); pinta(); $('#tit').focus(); } }, 'Entendi')) : '',
+    const a = agora(M, now());
+    return [a.length ? `Agora: ${a.length} ${a.length === 1 ? 'ação' : 'ações'}` : 'Tudo em dia', a.length ? `${nomeDe(a[0].p)} · ${a[0].texto.toLowerCase()} há ${ago(a[0].t)}`.replace('há agora', 'agora') : M.people.length ? 'Ninguém esperando você' : 'Nenhum lead ainda', [
       a.length ? h('div', { class: 'card' }, ...a.slice(0, 100).map((x) => h('button', { class: 'row', 'data-f': x.p.k, onclick: () => abreFicha(x.p) }, h('i', { class: 'selo n' + x.n }), tx(nomeDe(x.p), x.n === 1 ? textoDe(x.p.last).slice(0, 90) : x.texto, x.n === 1 ? 'sub' : 'sub t' + x.n), h('span', { class: 'meta' }, ago(x.t))))) : '',
-      andares(), h('details', {}, h('summary', {}, 'Como ler a casa'), 'Só a operação de Portugal. A barra sobre a cabeça é a paciência: esvazia em 2 h sem a sua resposta. Cada carta iluminada na sala dos Clientes é uma venda do mês. Aqui aparecem os follow-ups programados por lead; os da tela Follow-ups (etapas) ficam só na extensão. No PC, deixe o WhatsApp Web visível, ao lado ou em outro monitor: coberto, o Chrome atrasa os envios.')]];
+      andares(), h('details', {}, h('summary', {}, 'Como ler o escritório'), h('p', {}, 'Cada pessoa é um lead de Portugal. As salas seguem o funil: Recepção, Central, Espera, Atendimento, Negociação, Checkout e Clientes. Nome em azul espera a sua resposta; em vermelho, algo falhou. Computador ligado na Central é um funil sendo enviado.'), h('p', {}, 'Follow-ups da tela Follow-ups (etapas) ficam só na extensão. No PC, deixe o WhatsApp Web visível: coberto, o Chrome atrasa os envios.'))]];
   },
   sala({ k }) { const ps = M.people.filter((p) => p.floor === k).sort((a, b) => b.t - a.t); return [`${NOME[k]} · ${ps.length}`, DIZ[k], ps.length ? cartao(ps) : [h('p', { class: 'vazio' }, 'Ninguém aqui agora.')]]; },
   grupo({ ks }) { const ps = ks.map((k) => M.people.find((p) => p.k === k)).filter(Boolean); return ['Quem você quer ver?', `${ps.length} pessoas neste ponto`, cartao(ps)]; },
@@ -211,9 +203,9 @@ const VISTAS = {
     const p = M.people.find((x) => x.k === k); if (!p) return ['Lead', 'saiu da lista', [h('p', { class: 'vazio' }, 'Este lead não aparece mais na última leitura.')]];
     const j = p.job, tags = Object.keys(p.tags).sort((a, b) => p.tags[b] - p.tags[a]), a = agora(M, now()).find((x) => x.p === p);
     return [nomeDe(p), [NOME[p.floor], p.why, p.name && p.phone && '+' + p.phone].filter(Boolean).join(' · '), [
-      a ? h('p', { class: 't' + a.n, style: 'margin:0 4px 10px;font-weight:600' }, `${a.texto} há ${ago(a.t)}`.replace('há agora', 'agora')) : '',
+      a ? h('p', { class: 'urg t' + a.n }, `${a.texto} há ${ago(a.t)}`.replace('há agora', 'agora')) : '',
       p.last ? h('div', { class: 'card' }, linha(p.last.me ? 'Você disse por último' : 'O lead disse por último', textoDe(p.last).slice(0, 300), ago(p.last.t))) : '',
-      p.last ? h('a', { class: 'btn', 'data-f': 'conv', style: 'margin-bottom:12px', href: '/#c=' + p.chat, ...(largo.matches ? { target: '_blank' } : {}) }, 'Abrir conversa') : '',
+      p.last ? h('a', { class: 'btn', 'data-f': 'conv', href: '/#c=' + p.chat, ...(largo.matches ? { target: '_blank' } : {}) }, 'Abrir conversa') : '',
       h('div', { class: 'card' },
         p.guest ? linha(j.test ? 'Teste do funil' : 'Conversa não identificada', j.test ? 'Enviado para você mesmo.' : 'A extensão manda só o nome, e ele não bate com um único lead.') : '',
         ...(p.vendas || []).map((v) => linha(`${VST[v.st]} · ${money(v.valor, v.moeda)}`, v.produto, quando(v.t))),
@@ -224,40 +216,31 @@ const VISTAS = {
   },
 };
 function pinta() {
-  if (!M) return; const v = topoDe(), [tit, sub, kids] = VISTAS[v.t](v); visao = v.t + (v.k || v.p || '');
-  $('#tit').textContent = tit; $('#subt').textContent = sub; $('#volta').hidden = v.t === 'agora'; $('#painel').className = aberto ? '' : 'fechado';
-  $('#abre').setAttribute('aria-expanded', aberto); $('#abre').setAttribute('aria-label', aberto ? 'Fechar a lista' : 'Abrir a lista'); $('#abre use').setAttribute('href', aberto ? '#i-desce' : '#i-sobe');
-  troca($('#corpo'), kids);
+  if (!M) return; const v = topoDe(); $('#painel').hidden = !aberto; $('#acoes').setAttribute('aria-expanded', aberto && v.t === 'agora'); if (!aberto) return;
+  const [tit, sub, kids] = VISTAS[v.t](v); visao = v.t + (v.k || v.p || '');
+  $('#tit').textContent = tit; $('#subt').textContent = sub; $('#volta').hidden = pilha.length < (raiz ? 2 : 3); troca($('#corpo'), kids);
 }
-$('#volta').onclick = () => history.back();
-$('#abre').onclick = () => { aberto = !aberto; pinta(); if (cena) cena.reenquadra(); };
-$('.cab .tx').onclick = () => { if (!largo.matches && !aberto) $('#abre').click(); };
+$('#volta').onclick = () => history.back(); $('#fecha').onclick = fecha;
+$('#acoes').onclick = () => { if (pilha.length > 1 || aberto) return fecha(); aberto = true; mostra(); };
 $('#lupa').onclick = () => topoDe().t !== 'busca' && M && abre({ t: 'busca' });
+addEventListener('pointerdown', (e) => { if (aberto && largo.matches && !e.target.closest('#painel, .topo, #cena, #faixa')) fecha(); }); addEventListener('resize', ancora);
 const pausado = () => { $('#pausa').setAttribute('aria-pressed', quieto); $('#pausa').setAttribute('aria-label', quieto ? 'Animar' : 'Pausar animação'); $('#pausa use').setAttribute('href', quieto ? '#i-anda' : '#i-pausa'); if (cena) cena.seco(quieto); };
 $('#pausa').onclick = () => { quieto = !quieto; pausado(); };
 onkeydown = (e) => {
-  if (e.key === 'Escape' && pilha.length > 1) return history.back();
+  if (e.key === 'Escape' && aberto) return pilha.length > 1 ? history.back() : fecha();
   if (e.target.closest('input') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === '/') { e.preventDefault(); $('#lupa').click(); }
-  const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d && cena && !e.target.closest('.corpo')) { e.preventDefault(); topoDe().t === 'sala' ? cena.vizinho(d) : abre({ t: 'sala', k: d > 0 ? ANDARES[0] : ANDARES[6] }); }
+  const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], os = [...ANDARES].reverse(); if (d) { e.preventDefault(); const k = os[topoDe().t === 'sala' ? os.indexOf(topoDe().k) + d : d > 0 ? 0 : 6]; if (k) abre({ t: 'sala', k }); }
 };
-/** No PC o placar mora na coluna; no celular, na barra do alto. */
-const arruma = () => { largo.matches ? $('#painel').prepend($('#placar')) : $('#topo .in').after($('#placar')); if (cena) cena.reenquadra(); };
-largo.onchange = arruma; arruma();
+largo.onchange = () => { pinta(); ancora(); };
 
 /* ============================== Cena ============================== */
-const ceu = () => { const n = hora(); document.documentElement.dataset.turno = n >= 19 || n < 6 ? 'noite' : n >= 17 ? 'tarde' : 'dia'; $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); if (cena) cena.hora(n); };
-ceu(); setInterval(ceu, 60000);
-/** Sem WebGL a casa não aparece, mas a lista, a busca e os andares continuam. */
-function semCena(e) { console.warn('Cena 3D indisponível:', e); try { if (cena) cena.descarta(); } catch {} cena = null; $('#cena').replaceChildren(h('p', { class: 'vazio', style: 'margin-top:40dvh' }, 'A cena 3D não abriu neste aparelho. A lista funciona normalmente.')); aberto = true; pinta(); }
+/** Sem a cena, a lista, a busca e as salas continuam. */
+function semCena(e) { console.warn('Cena indisponível:', e); cena = null; $('#cena').replaceChildren(h('p', { class: 'vazio' }, 'O desenho não abriu neste aparelho. A lista funciona normalmente.')); aberto = true; pinta(); ancora(); }
 poll();
-import('./escritorio3d/motor.js').then(({ criaCena }) => {
-  cena = criaCena($('#cena'), { andares: ANDARES, nomes: NOME, aoFalhar: semCena,
-    livre: () => (largo.matches ? { t: 84, r: 360, b: 12, l: 0 } : { t: $('#topo').offsetHeight + 6, r: 0, b: $('#painel').offsetHeight + 6, l: 0 }),
-    aoTocarPessoa: (ks) => { const p = M.people.find((x) => x.k === ks[0]); ks.length > 1 ? abre({ t: 'grupo', ks, sala: p && p.floor }) : p && abreFicha(p); },
-    aoMudar: (k) => { if (k === focoDe()) return; k ? abre({ t: 'sala', k }) : casa(); } });
-  window.cena = cena; cena.hora(hora()); pausado(); if (M) { cena.aplica(M, [], true); pinta(); }
-}).catch(semCena);
+import('./escritorio-cena.js').then(({ criaCena }) => criaCena($('#cena'), { andares: [...ANDARES].reverse(), nomes: NOME,
+  aoTocarPessoa: (ks) => { const p = M && M.people.find((x) => x.k === ks[0]); ks.length > 1 ? abre({ t: 'grupo', ks, sala: p && p.floor }) : p && abreFicha(p); },
+  aoTocarSala: (k) => { if (!M) return; aberto && (!k || k === focoDe()) ? fecha() : k && abre({ t: 'sala', k }); } })).then((c) => { window.cena = cena = c; pausado(); if (M) { cena.aplica(M, [], true); pinta(); } }).catch(semCena);
 </script>
 </body>
 </html>
