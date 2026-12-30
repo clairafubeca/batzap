@@ -106,6 +106,7 @@ let quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ============================== Dados ============================== */
 const LIVE = 30000, FULL = 600000;
+let uso = Date.now(); for (const e of ['pointermove', 'pointerdown', 'keydown']) addEventListener(e, () => { uso = Date.now(); }, { passive: true }); // mapa esquecido aberto: consulta 3x menos, para não esgotar a cota do Redis
 let raw = null, M = null, skew = 0, lastFull = 0, seenEv = null, timer = null, busy = false;
 const now = () => Date.now() + skew;
 const api = async (path) => { const r = await fetch(path, { headers: { 'x-zf-key': KEY } }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Erro ' + r.status); return j; };
@@ -114,7 +115,7 @@ const idOf = (e) => e.mid || [e.t, e.k, e.title, e.chatId].join('|');
 async function poll() {
   if (busy) return;
   busy = true; clearTimeout(timer);
-  let wait = LIVE;
+  let wait = Date.now() - uso > FULL ? LIVE * 3 : LIVE;
   try {
     let full = !raw || Date.now() - lastFull > FULL, live = await api('/api/escritorio' + (full ? '?full=1' : ''));
     const venda = seenEv && live.events.some((e) => e.k === 'venda' && !seenEv.has(idOf(e))); // pendente que virou paga não muda a contagem
