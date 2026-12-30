@@ -42,6 +42,11 @@ Na conversa, o botão de caixa abre **Agendar pedido**: busca o produto pelo ID,
 ## Áudios recebidos
 A extensão baixa o áudio do WhatsApp Web, converte para WAV e envia em pedaços para `POST /api/audio`. O celular baixa o arquivo com `GET /api/audio?id=...` (cabeçalho `x-zf-key`) e toca no player da conversa. Os arquivos ficam 24 h no Redis. Áudios com mais de 3 minutos não são enviados.
 
+## Escritório: mapa vivo
+No topo do painel, **Escritório** abre um prédio em corte. Pessoas são leads, morcegos são a automação e cada andar é uma etapa: Recepção, Central de envios, Sala de espera, Atendimento, Negociação, Expedição e Entregues. A barra sobre a cabeça é a paciência: esvazia em 2 h sem a sua resposta. Só mostra, não envia nada.
+- Os envios aparecem com até 50 s de atraso; mensagens de leads, com até 20 s.
+- Os follow-ups da tela *Follow-ups* (etapas) e a posição de cada lead no remarketing ficam só na extensão e não aparecem.
+
 ## Despertador: PC caiu
 1. Em healthchecks.io, crie um check com período de 1 min e tolerância (grace) de 3 min e ligue o alerta (ex.: Pushover em prioridade de emergência).
 2. Na Vercel, crie a variável `HC_URL` com o endereço de ping do check e refaça o deploy.

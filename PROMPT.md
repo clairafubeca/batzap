@@ -9,6 +9,8 @@ Você mantém DOIS repositórios que funcionam juntos. Mude o mínimo, preserve 
 - Comandos do painel: `run` (funil), `send` (texto), `toggle`, `stopall`. A extensão confirma com evento `{k:'sent', ref:<id do comando>, bad?, st?:'run'}`.
 - Evento de mensagem: `{k:'msg', mid, me?:1 (enviada por mim), chatId, name, phone, kind, body, aud?:{id,dur,peaks,err?}}`.
 
+- Escritório (`public/escritorio.html`, link no topo do painel): mapa vivo da operação, **só leitura**. As regras de cada andar estão em `public/escritorio.js` (`node tests/escritorio.js`). Lê `/api/escritorio` a cada 20 s com a página visível e relê `/api/metrics` e `/api/history` a cada 10 min ou quando muda o número de etiquetas ou pedidos. Nunca usar `/api/state` nele: grava `zf:phone` e a extensão passa a sincronizar a cada 3 s, gastando a cota do Upstash.
+
 **Regras invariantes (nunca quebre)**
 1. Número do lead = telefone real (`getPnLidEntry`/contato), nunca o código `@lid`; se não houver, mostrar "Número indisponível". Painel formata `+55 DD 9XXXX-XXXX` e copia com um toque.
 2. Áudio recebido: baixar (`WPP.chat.downloadMedia`) → decodificar → WAV mono ≤16 kHz → `/api/audio` → player com play/pause, onda, duração, progresso. Falha vira motivo visível, nunca player morto.
