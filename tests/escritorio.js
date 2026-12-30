@@ -56,5 +56,15 @@ assert.equal(run({ state: null }).online, false);
   const { body } = await call('GET', process.env.ZF_KEY, { full: '1' });
   assert.deepEqual([...used].sort(), ['GET', 'HLEN', 'HVALS', 'LRANGE'], 'a rota não pode gravar nada'); ok++;
   assert.deepEqual(body.fu, [{ t: 1, chatId: a, phone: A, plans: [{ id: 'p', at: 5, st: 'on', err: '' }] }]); ok++;
-  console.log(`escritório: ${ok} ok`);
+  { // próximas ações e acontecimentos
+  const P = (k, o) => ({ k, floor: 'espera', tags: {}, plans: [], vendas: [], t: N, ...o }), M = (people, o) => ({ online: true, jobs: [], people, ...o }), nomes = (m) => escritorio.agora(m, N).map((x) => x.p.k + x.n);
+  const lista = [P('pend', { venda: V('open', { t: N - 2 * H }) }), P('novo', { venda: V('open') }), P('fala1', { vez: true, last: { t: N - H } }), P('fala2', { vez: true, last: { t: N - 2 * H } }), P('fail', { vez: true, last: { t: N }, venda: V('fail') }), P('pago', { venda: V('done') }), P('velho', { venda: V('fail', { t: N - 4 * D }) }), P('plano', { plans: [{ st: 'on', at: N - H }] })];
+  assert.deepEqual(nomes(M(lista)), ['fail0', 'fala21', 'fala11', 'pend3'], 'ordem das ações'); ok++;
+  assert.deepEqual(nomes(M(lista, { online: false })), ['fail0', 'fala21', 'fala11', 'plano2', 'pend3'], 'follow-up vencido com o PC fora'); ok++;
+  const antes = M([P('x'), P('y')]), depois = M([P('x', { floor: 'cliente', venda: V('done') }), P('y', { tags: { 'Objeção: Preço': N }, job: { done: 2 } })], { jobs: [{ k: 'y', done: 2 }] });
+  assert.deepEqual(escritorio.acontecimentos(null, depois, []), [], '1ª leitura não anima'); ok++;
+  assert.deepEqual(escritorio.acontecimentos(antes, depois, []).map((e) => e.k + e.tipo + (e.texto || '')), ['xvenda', 'xfalaComprei', 'yfalaPreço', 'yetapa']); ok++;
+  assert.deepEqual(escritorio.acontecimentos(depois, depois, []), [], 'nada mudou'); ok++;
+}
+console.log(`escritório: ${ok} ok`);
 })().catch((e) => { console.error(e); process.exit(1); });

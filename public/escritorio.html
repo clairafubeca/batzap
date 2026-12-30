@@ -1,81 +1,108 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-turno="dia">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141415" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf6ea">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
-<title>Escritório · BatZap</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<title>Casa da Meia-Lua · BatZap</title>
 <style>
-:root{color-scheme:light dark;--bg:#fafafa;--card:#fff;--raise:#f4f4f5;--hair:rgba(23,23,23,.08);--t1:#171717;--t2:#525252;--t3:#737373;--acc:#0b6fe0;--on:#fff;--ok:#16a34a;--bad:#dc2626;
---ease:cubic-bezier(.22,1,.36,1);--sans:"Geist",ui-sans-serif,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
-@media(prefers-color-scheme:dark){:root{--bg:#141415;--card:#19191b;--raise:#232325;--hair:rgba(237,237,237,.08);--t1:#ededed;--t2:#a1a1a6;--t3:#85858b;--acc:#4d9bff;--on:#06121f;--ok:#4cc38a;--bad:#f0686c}}
+:root{--bg:#fbf6ea;--card:#fffdf7;--raise:#f1e8d4;--hair:#e2d4b6;--t1:#1b1e3c;--t2:#55526a;--t3:#6d687c;--acc:#1f4e9e;--on:#fff;--ok:#1f7a4d;--warn:#8a4b12;--bad:#a3283f;--ouro:#9a6a1c;
+--serif:"Newsreader",Georgia,serif;--sans:"Geist",ui-sans-serif,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+[data-turno=tarde],[data-turno=noite]{--bg:#15183a;--card:#1c2049;--raise:#262b5c;--hair:#3a3f74;--t1:#f4e6c8;--t2:#c3bcd0;--t3:#a49fbd;--acc:#e2b566;--on:#1b1e3c;--ok:#6fd0a0;--warn:#f0b26a;--bad:#ff9a9f;--ouro:#e2b566}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--t1);font:400 15px/22px var(--sans);-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;text-align:left}
-a{color:inherit;text-decoration:none}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--hair);padding:env(safe-area-inset-top) 16px 0}
-.top .in{height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.logo{display:flex;align-items:center;gap:8px;min-height:44px;font-size:17px;font-weight:600}
-.logo svg{width:30px;height:15px;fill:var(--acc);flex:none}
-.pausa{min-width:44px;height:44px;margin-left:auto;padding:0 8px;font-size:13px;color:var(--t2)}
-.pc{display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px;color:var(--t2);text-align:right}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--t3);flex:none}.dot.on{background:var(--ok)}
-.hud{display:flex;align-items:stretch;gap:8px;padding:8px 16px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--hair)}
-.hud>*{flex:none;min-height:44px;padding:4px 12px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--hair);display:flex;flex-direction:column;justify-content:center}
-.hud b{font:500 15px/20px var(--mono);font-variant-numeric:tabular-nums}.hud span{font-size:12px;line-height:16px;color:var(--t2);white-space:nowrap}
-.hud .go{background:var(--acc)}.hud .go b,.hud .go span{color:var(--on)}.hud .go b{font-family:var(--sans)}
-#pred{position:relative}#cv{display:block;width:100%;touch-action:manipulation}
-.placa{position:absolute;height:26px;padding:0 10px;border-radius:7px;background:#1b1e2b;color:#fff;font-size:12px;line-height:26px;white-space:nowrap}
-.placa::after{content:"";position:absolute;inset:-9px -6px}
-.placa b{font-weight:500;font-size:13px}.placa i{font:500 13px/26px var(--mono);margin-left:6px;color:#f2c879}.placa span{margin-left:8px;color:#c3c8d8}
-.note{padding:12px 16px calc(env(safe-area-inset-bottom) + 24px);font-size:13px;line-height:20px;color:var(--t2);max-width:720px;margin:0 auto}
-.aviso{padding:10px 16px;font-size:13px;line-height:20px;background:var(--raise)}[hidden]{display:none!important}
-dialog{width:min(480px,100%);max-width:100%;max-height:80dvh;margin:auto auto 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);border:0;border-radius:20px 20px 0 0;background:var(--bg);color:var(--t1);overflow:auto}
-@media(min-width:720px){dialog{margin:auto;border-radius:20px}}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-dialog h2{margin:0;font-size:17px;line-height:24px;font-weight:600}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
-.x{min-width:44px;height:44px;padding:0 12px;border-radius:10px;background:var(--raise);text-align:center;font-size:13px}
-.card{background:var(--card);border:1px solid var(--hair);border-radius:16px;overflow:hidden;margin:12px 0 16px}
-.row{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:10px 16px;border-top:1px solid var(--hair)}.row:first-child{border-top:0}
-.row div{flex:1;min-width:0}.row b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis}
-.sub{font-size:13px;line-height:20px;color:var(--t2);overflow-wrap:anywhere}.meta{font:400 12px/16px var(--mono);color:var(--t3);flex:none}
-.btn{display:flex;align-items:center;justify-content:center;height:44px;border-radius:10px;background:var(--acc);color:var(--on);font-weight:500}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--t1);font:400 15px/22px var(--sans);-webkit-font-smoothing:antialiased}
+[data-turno=tarde],[data-turno=noite]{color-scheme:dark}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:left}a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}[hidden]{display:none!important}
+.so{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#cena{position:fixed;inset:0;overflow:hidden;background:#d5dfe2}[data-turno=tarde] #cena{background:#c08487}[data-turno=noite] #cena{background:#1d2048}
+#cena canvas{display:block}
+/* barra do alto */
+.topo{position:fixed;z-index:4;top:0;left:0;right:0;padding:env(safe-area-inset-top) 0 0;background:var(--bg);border-bottom:1px solid var(--hair)}
+.topo .in{height:56px;display:flex;align-items:center;gap:4px;padding:0 8px 0 12px}
+.marca{display:flex;align-items:center;gap:10px;min-height:44px;margin-right:auto;min-width:0}.marca svg{width:34px;height:34px;flex:none}
+.marca b{display:block;font:600 18px/20px var(--serif);white-space:nowrap}.marca span span{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--t2);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bad);flex:none}.dot.on{background:var(--ok)}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;flex:none}.ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.placar{display:flex;gap:0;padding:0 12px 8px;overflow-x:auto;scrollbar-width:none}
+.placar div{flex:none;padding:0 14px;border-left:1px solid var(--hair)}.placar div:first-child{padding-left:0;border:0}
+.placar b{display:block;font:500 16px/20px var(--mono);font-variant-numeric:tabular-nums}.placar span{display:block;font-size:12px;line-height:16px;color:var(--t2);white-space:nowrap}
+.aviso{padding:8px 12px;font-size:13px;line-height:18px;background:var(--raise)}
+/* painel: gaveta no celular, coluna no PC */
+#painel{position:fixed;z-index:3;left:0;right:0;bottom:0;max-height:66dvh;display:flex;flex-direction:column;background:var(--bg);border-top:1px solid var(--ouro);border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+#painel.fechado .corpo{display:none}#painel:not(.fechado){height:66dvh}
+.cab{display:flex;align-items:center;gap:8px;min-height:60px;padding:8px 8px 8px 16px;width:100%}
+.cab h2{margin:0;font:600 20px/24px var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cab .tx{flex:1;min-width:0}.cab .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.corpo{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 12px 16px}
+.sub{font-size:13px;line-height:19px;color:var(--t2);overflow-wrap:anywhere}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border-radius:10px;background:var(--acc);color:var(--on);font-weight:600}.btn.sec{min-height:44px;background:var(--raise);color:var(--t1);font-weight:500}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:12px;overflow:hidden;margin:0 0 12px}
+.row{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:9px 12px;border-top:1px solid var(--hair)}.row:first-child{border-top:0}
+.row .tx{flex:1;min-width:0}.row b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.row.solta .sub{-webkit-line-clamp:6}
+button.row:hover{background:var(--raise)}
+.meta{font:400 12px/16px var(--mono);color:var(--t3);flex:none}
+.selo{width:10px;height:10px;flex:none;transform:rotate(45deg);background:var(--t3)}.n0,.n2{background:var(--bad)}.n1{background:var(--acc)}.n3{background:var(--warn)}
+.t0,.t2{color:var(--bad)}.t1{color:var(--acc)}.t3{color:var(--warn)}
+.campo{width:100%;height:48px;padding:0 14px;border:1px solid var(--hair);border-radius:10px;background:var(--card);font-size:16px;margin-bottom:12px}
+.vazio{padding:20px 8px;color:var(--t2);text-align:center}
+details{font-size:13px;line-height:20px;color:var(--t2);padding:4px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.oi{padding:14px 16px;border-color:var(--ouro)}.oi p{margin:0 0 12px}
+#faixa{position:fixed;z-index:5;left:50%;top:calc(env(safe-area-inset-top) + 118px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);padding:6px 6px 6px 16px;border-radius:12px;background:#f4e6c8;color:#1b1e3c;border:2px solid #d9a85b;font-weight:600}
+#faixa button{min-height:44px;padding:0 14px;border-radius:8px;background:#1b1e3c;color:#f4e6c8}
+/* etiquetas sobre a cena */
+.placas{position:absolute;inset:0;pointer-events:none}
+.placa3{position:absolute;left:0;top:0;pointer-events:auto;height:24px;padding:0 9px;border:2px solid #1f4e9e;border-radius:6px;background:#fbf6ea;color:#16336b;font:600 13px/20px var(--serif);white-space:nowrap}
+.placa3::after{content:"";position:absolute;inset:-12px -8px}.placa3 i{font:500 13px/20px var(--mono);margin-left:7px;color:#a3283f}.placa3[aria-current=true]{background:#16336b;color:#fbf6ea}.placa3[aria-current=true] i{color:#f2c879}
+.nome3,.fala3{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap}
+.nome3{margin:-20px 0 0;translate:-50% 0;padding:0 6px;border-radius:6px;background:#15183ad9;color:#f4e6c8;font:500 12px/18px var(--sans)}.nome3.vez{background:#f4e6c8;color:#1b1e3c}.nome3.ruim{background:#a3283f;color:#fff}
+.fala3{padding:5px 11px;border-radius:12px 12px 12px 3px;background:#fffdf7;color:#1b1e3c;border:1.5px solid #1b1e3c;font:500 13px/18px var(--sans)}.fala3.cor{background:var(--c);color:#fff;border-color:#fffdf7}
+@media(min-width:900px){
+ .topo{right:360px;border:0;background:none;pointer-events:none}.topo .in{padding:12px 16px;height:80px}.topo .in>*{pointer-events:auto}
+ .topo .marca,.topo .ib{background:var(--bg);border:1px solid var(--hair)}.topo .marca{padding:4px 16px 4px 10px;border-radius:14px}.topo .ib{margin-left:4px}
+ .aviso{margin:0 16px;border-radius:10px;border:1px solid var(--hair);pointer-events:auto}
+ #painel{left:auto;top:0;width:360px;height:auto!important;max-height:none;border:0;border-left:1px solid var(--ouro);border-radius:0}#painel.fechado .corpo{display:block}#abre{display:none}
+ .placar{position:static;flex-wrap:wrap;padding:16px 16px 12px;border-bottom:1px solid var(--hair);row-gap:10px}
+ #faixa{left:calc((100% - 360px)/2);top:92px}
+}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-bat" viewBox="0 6 24 12"><path d="M11.89 17.46C11.81 17.08 11.44 16.30 11.01 15.65C10.67 15.14 9.92 14.36 9.48 14.07C8.37 13.34 7.08 13.14 5.73 13.49C5.19 13.62 5.22 13.63 5.13 13.36C5.08 13.22 4.96 12.94 4.86 12.71C4.21 11.33 3.24 10.47 1.93 10.12C1.45 9.99 0.43 9.88 0.16 9.93C-0.05 9.97 -0.04 9.92 0.20 9.62C0.74 8.92 1.62 8.19 2.63 7.58C3.53 7.05 4.78 6.52 5.40 6.41C5.53 6.38 5.55 6.39 5.55 6.48C5.55 6.68 5.78 7.07 6.07 7.38C6.77 8.12 7.98 8.71 9.23 8.89C9.51 8.93 9.81 8.96 9.90 8.96L10.07 8.96L10.07 8.73C10.07 8.44 10.18 7.85 10.31 7.46L10.42 7.15L10.50 7.41C10.62 7.76 10.91 8.32 11.07 8.51L11.20 8.67L11.44 8.58C11.75 8.46 12.29 8.46 12.63 8.58C12.87 8.67 12.89 8.67 12.96 8.59C13.06 8.49 13.28 7.98 13.41 7.58C13.47 7.40 13.53 7.23 13.56 7.21C13.63 7.12 13.93 8.34 13.93 8.75L13.93 8.95L14.32 8.93C16.15 8.85 17.47 8.17 18.52 6.78C18.72 6.52 18.82 6.42 18.89 6.42C18.95 6.42 19.19 6.48 19.41 6.54C20.51 6.86 22.01 7.84 23.15 8.97C23.55 9.37 24.00 9.91 24.00 10.00C24.00 10.02 23.90 10.02 23.78 10.00C23.39 9.93 22.56 9.95 22.20 10.03C21.72 10.13 21.07 10.45 20.66 10.79C20.07 11.26 19.62 11.85 19.01 12.95C18.82 13.28 18.67 13.56 18.66 13.57C18.65 13.57 18.44 13.52 18.18 13.46C17.55 13.29 16.67 13.25 16.09 13.36C15.11 13.56 14.12 14.18 13.37 15.04C12.83 15.68 12.25 16.69 12.02 17.38C11.98 17.51 11.94 17.62 11.93 17.62C11.92 17.62 11.90 17.55 11.89 17.46Z"/></symbol></svg>
-<header class="top"><div class="in"><a class="logo" href="/" aria-label="Voltar ao painel"><svg aria-hidden="true"><use href="#i-bat"/></svg>Escritório</a><button class="pausa" id="pausa" aria-pressed="false">Pausar</button><span class="pc"><span class="dot" id="dot"></span><span id="stt">Conectando</span></span></div></header>
-<div class="hud" id="hud"></div>
-<div class="aviso" id="aviso" role="status" hidden></div>
-<main id="pred"><canvas id="cv" aria-hidden="true"></canvas></main>
-<p class="note">Operação de Portugal. Pessoas são leads, morcegos são a automação. Toque em alguém ou na placa de um andar. Aqui aparecem os follow-ups programados por lead; os da tela Follow-ups (etapas) ficam só na extensão. No PC, deixe o WhatsApp Web visível, ao lado ou em outro monitor: coberto, o Chrome atrasa os envios.</p>
-<dialog id="dlg" aria-labelledby="dt"></dialog>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-lua" viewBox="0 0 64 64"><path d="M32 2 62 32 32 62 2 32Z" fill="#16336B" stroke="#D9A85B" stroke-width="2.5"/><path d="M37 12a20 20 0 1 0 14 28A17 17 0 0 1 37 12Z" fill="#F4E6C8"/><path d="M30 31q4-5 8-2l2-3 2 3q4-3 8 2-4-1-5 3-3-2-5 2-2-4-5-2-1-4-5-3Z" fill="#D9A85B"/></symbol>
+<symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol><symbol id="i-pausa" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol><symbol id="i-anda" viewBox="0 0 24 24"><path d="M8 5v14l11-7Z"/></symbol>
+<symbol id="i-volta" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol><symbol id="i-sobe" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></symbol><symbol id="i-desce" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol></svg>
+<header class="topo" id="topo"><div class="in"><a class="marca" href="/" aria-label="Casa da Meia-Lua. Voltar ao painel"><svg aria-hidden="true"><use href="#i-lua"/></svg><span><b>Casa da Meia-Lua</b><span><i class="dot" id="dot"></i><span id="stt">Conectando</span></span></span></a>
+<button class="ib" id="lupa" aria-label="Buscar lead"><svg aria-hidden="true"><use href="#i-busca"/></svg></button><button class="ib" id="pausa" aria-pressed="false" aria-label="Pausar animação"><svg aria-hidden="true"><use href="#i-pausa"/></svg></button></div>
+<div class="placar" id="placar"></div><div class="aviso" id="aviso" role="status" hidden></div></header>
+<main id="cena"></main>
+<section id="painel" class="fechado" aria-label="Leads"><div class="cab"><button class="ib" id="volta" aria-label="Voltar" hidden><svg aria-hidden="true"><use href="#i-volta"/></svg></button><div class="tx"><h2 id="tit" tabindex="-1">Agora</h2><div class="sub" id="subt"></div></div><button class="ib" id="abre" aria-expanded="false" aria-controls="corpo" aria-label="Abrir a lista"><svg aria-hidden="true"><use href="#i-sobe"/></svg></button></div><div class="corpo" id="corpo"></div></section>
+<div id="faixa" hidden><span></span><button>Ver</button></div><div class="so" id="vivo" aria-live="polite"></div>
 <script src="escritorio.js"></script>
-<script>
+<script type="module">
 const $ = (s) => document.querySelector(s);
 /** Cria um elemento. Nome e mensagem de lead entram só como texto, nunca como HTML. */
 const h = (tag, at, ...kids) => { const e = document.createElement(tag); for (const k in at) k.startsWith('on') ? (e[k] = at[k]) : e.setAttribute(k, at[k]); e.append(...kids.filter((x) => x != null && x !== '')); return e; };
 const KEY = localStorage.getItem('zfkey') || '';
 if (!KEY) location.replace('/'); // o acesso é feito no painel
-const NOME = { cliente: ['Clientes', 'compraram'], checkout: ['Checkout', 'pagamento pendente ou recusado'], negociacao: ['Negociação', 'quer comprar ou tem objeção'], atendimento: ['Atendimento', 'esperando você responder'], espera: ['Sala de espera', 'você falou por último'], central: ['Central de envios', 'recebendo funil agora'], recepcao: ['Recepção', 'acabou de chegar'], rua: ['Arquivo', 'saíram ou pararam'] };
+const NOME = { cliente: 'Clientes', checkout: 'Checkout', negociacao: 'Negociação', atendimento: 'Atendimento', espera: 'Sala de espera', central: 'Central de envios', recepcao: 'Recepção', rua: 'Arquivo' };
+const DIZ = { cliente: 'já compraram', checkout: 'pagamento pendente ou recusado', negociacao: 'quer comprar ou tem objeção', atendimento: 'esperando você responder', espera: 'você falou por último', central: 'recebendo funil agora', recepcao: 'acabou de chegar', rua: 'saíram ou pararam' };
 const KL = { image: 'Imagem', video: 'Vídeo', ptt: 'Áudio', audio: 'Áudio', document: 'Documento', sticker: 'Figurinha', location: 'Localização', vcard: 'Contato', multi_vcard: 'Contatos' };
 const PST = { on: 'programado', fila: 'a caminho do PC', sending: 'enviando', done: 'enviado', replied: 'cancelado: o lead respondeu', late: 'passou da hora', paused: 'pausado', error: 'falhou', optout: 'pediu para parar' };
+const VST = { done: 'Venda paga', open: 'Pagamento pendente', fail: 'Pagamento não passou', lost: 'Reembolso ou disputa' };
 const ago = (t) => { const s = Math.max(0, (now() - t) / 1000); return s < 60 ? 'agora' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' h' : Math.floor(s / 86400) + ' d'; };
 const quando = (t) => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const nomeDe = (p) => p.name || (p.phone ? '+' + p.phone : 'Número indisponível');
 const money = (v, c) => (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: /^[A-Z]{3}$/.test(c) ? c : 'EUR' });
-const VST = { done: 'Venda paga', open: 'Pagamento pendente', fail: 'Pagamento não passou', lost: 'Reembolso ou disputa' };
 const textoDe = (m) => m.body || KL[m.kind] || 'Mídia';
-let reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LX = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', hourCycle: 'h23' }), hora = () => +LX.format(new Date()); // a operação é em Portugal: o céu segue Lisboa
+const largo = matchMedia('(min-width: 900px)');
+let quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ============================== Dados ============================== */
 const LIVE = 30000, FULL = 600000;
@@ -116,343 +143,120 @@ async function poll() {
   clearTimeout(timer);
   if (!document.hidden) timer = setTimeout(poll, wait);
 }
-document.addEventListener('visibilitychange', () => { clearTimeout(timer); if (!document.hidden) { seenEv = null; poll(); } });
+document.addEventListener('visibilitychange', () => { clearTimeout(timer); if (!document.hidden) { seenEv = null; replay = true; poll(); } });
 
-/* ============================== Placar e fichas ============================== */
-const de = (fl) => M.people.filter((p) => p.floor === fl).sort((a, b) => b.t - a.t);
-function hud() {
-  const s = raw.state, fila = () => M.people.filter((p) => p.vez).sort((a, b) => a.last.t - b.last.t), vez = fila(), n = vez.length, { leads, vendas, valor } = M.hoje;
+/** Leitura nova: a cena anima só o que mudou de verdade. */
+let replay = true, cena = null;
+function apply(m, news) {
+  const ev = replay ? [] : acontecimentos(M, m, news), semAnimar = replay; replay = false;
+  const caiu = M && M.online !== m.online; M = m; placar(); pinta();
+  if (cena) { cena.hora(hora()); cena.aplica(m, ev, semAnimar); }
+  if (caiu) $('#vivo').textContent = $('#stt').textContent;
+  const vs = ev.filter((e) => e.tipo === 'venda');
+  if (vs.length) { const p = m.people.find((x) => x.k === vs[0].k), v = p.venda; faixa(vs.length > 1 ? `${vs.length} vendas aprovadas` : ['Venda aprovada', nomeDe(p), v && money(v.valor, v.moeda)].filter(Boolean).join(' · '), () => (vs.length > 1 ? abre({ t: 'sala', k: 'cliente' }) : abreFicha(p))); }
+}
+let ft = 0;
+function faixa(texto, ver) { const f = $('#faixa'); f.firstChild.textContent = $('#vivo').textContent = texto; f.lastChild.onclick = () => { f.hidden = true; ver(); }; f.hidden = false; clearTimeout(ft); ft = setTimeout(() => (f.hidden = true), 8000); }
+
+/* ============================== Placar ============================== */
+/** Troca o conteúdo só se mudou, sem perder o foco nem a rolagem. */
+function troca(el, kids) {
+  const novo = h('div', {}, ...kids), sig = (e) => [...e.querySelectorAll('[class],b')].map((x) => x.className).join() + e.textContent; if (sig(novo) === sig(el) && el.dataset.v === visao) return;
+  const f = el.contains(document.activeElement) && document.activeElement.dataset.f, y = el.dataset.v === visao ? el.scrollTop : 0;
+  el.dataset.v = visao; el.replaceChildren(...novo.childNodes); el.scrollTop = y; if (f) { const x = [...el.querySelectorAll('[data-f]')].find((q) => q.dataset.f === f); if (x) x.focus(); }
+}
+function placar() {
+  const s = raw.state, { leads, vendas, valor } = M.hoje, box = (v, t) => h('div', {}, h('b', {}, String(v)), h('span', {}, t));
   $('#dot').className = 'dot' + (M.online ? ' on' : '');
-  $('#stt').textContent = !s ? 'Sem extensão' : !M.online ? 'PC sem sinal · ' + ago(s.seen) : s.wpp ? 'PC online' : 'WhatsApp carregando';
-  const box = (v, t) => h('div', {}, h('b', {}, String(v)), h('span', {}, t));
-  const novo = h('div', {},
-    h('button', { class: n ? 'go' : '', onclick: () => lista('Esperando você responder', fila()) }, h('b', {}, n ? `Missão: responder ${n}` : 'Missão cumprida'), h('span', {}, n ? 'mais antigo: ' + ago(vez[0].last.t) : 'ninguém esperando você')),
-    box(leads, leads === 1 ? 'lead hoje' : 'leads hoje'), box(vendas, vendas === 1 ? 'venda hoje' : 'vendas hoje'),
-    ...(M.recorde ? [box(M.recorde, vendas > M.recorde ? 'recorde anterior, batido hoje' : vendas === M.recorde ? 'recorde igualado' : `recorde de vendas num dia · faltam ${M.recorde - vendas + 1}`)] : []),
-    ...Object.entries(valor).map(([c, v]) => box(money(v, c), 'vendido hoje')),
-    ...(s && s.rmk ? [box(s.rmk, 'na fila do remarketing')] : []));
-  if (novo.textContent === $('#hud').textContent) return;
-  const foco = $('#hud').contains(document.activeElement);
-  $('#hud').replaceChildren(...novo.childNodes);
-  if (foco) $('#hud button').focus();
+  $('#stt').textContent = !s ? 'Sem extensão' : !M.online ? 'PC sem sinal há ' + ago(s.seen) : s.wpp ? 'PC online' : 'WhatsApp carregando';
+  troca($('#placar'), [box(Object.entries(valor).map(([c, v]) => money(v, c)).join(' + ') || money(0, 'EUR'), 'vendido hoje'), box(vendas, vendas === 1 ? 'venda hoje' : 'vendas hoje'), box(leads, leads === 1 ? 'lead hoje' : 'leads hoje'),
+    ...(M.recorde ? [box(M.recorde, vendas > M.recorde ? 'recorde anterior, batido' : vendas === M.recorde ? 'recorde igualado' : `recorde · faltam ${M.recorde - vendas + 1}`)] : []), ...(s && s.rmk ? [box(s.rmk, 'no remarketing')] : [])]);
 }
-const abre = (title, ...kids) => { $('#dlg').replaceChildren(h('div', { class: 'hd' }, h('h2', { id: 'dt' }, title), h('button', { class: 'x', onclick: () => $('#dlg').close() }, 'Fechar')), ...kids); if (!$('#dlg').open) $('#dlg').showModal(); };
-$('#dlg').onclick = (e) => { if (e.target === $('#dlg')) $('#dlg').close(); };
-const linha = (b, sub, meta) => h('div', { class: 'row' }, h('div', {}, h('b', {}, b), sub ? h('span', { class: 'sub' }, sub) : ''), meta ? h('span', { class: 'meta' }, meta) : '');
-function lista(title, ps) {
-  // shortcut: mostra os 200 mais recentes; paginar se um andar passar disso
-  abre(title, ps.length ? h('div', { class: 'card' }, ...ps.slice(0, 200).map((p) => h('button', { class: 'row', onclick: () => ficha(p) }, h('div', {}, h('b', {}, nomeDe(p)), h('span', { class: 'sub' }, p.why || (p.last ? (p.last.me ? 'Você: ' : '') + textoDe(p.last).slice(0, 80) : p.job ? p.job.funnel : ''))), h('span', { class: 'meta' }, ago(p.t))))) : h('p', { class: 'sub' }, 'Ninguém aqui agora.'), ps.length > 200 ? h('p', { class: 'sub' }, `Mostrando 200 de ${ps.length}.`) : '');
+
+/* ============================== Painel: Agora → andar ou busca → ficha ============================== */
+let pilha = [{ t: 'agora' }], visao = '', aberto = false, termo = '';
+const topoDe = () => pilha[pilha.length - 1], focoDe = () => { const v = topoDe(), k = v.t === 'sala' ? v.k : v.sala; return k && k !== 'rua' ? k : null; };
+/** Uma tela nova entra no histórico: o voltar do celular fecha a ficha, não a página. */
+function abre(v) {
+  if (v.t === 'sala' && topoDe().t === 'sala') pilha[pilha.length - 1] = v; else { pilha.push(v); history.pushState({ n: pilha.length - 1 }, ''); }
+  if (v.t !== 'sala') aberto = true; mostra(v.t !== 'sala');
 }
-function ficha(p) {
-  const j = p.job, tags = Object.keys(p.tags).sort((a, b) => p.tags[b] - p.tags[a]);
-  abre(nomeDe(p),
-    h('div', { class: 'sub' }, [NOME[p.floor][0], p.why, p.name && p.phone && '+' + p.phone].filter(Boolean).join(' · ')),
-    h('div', { class: 'card' },
-      p.guest ? linha(j.test ? 'Teste do funil' : 'Conversa não identificada', j.test ? 'Enviado para você mesmo.' : 'A extensão manda só o nome, e ele não bate com um único lead.') : '',
-      j ? linha(j.funnel, j.state === 'error' ? 'Falhou: ' + j.status : j.status, `${j.done}/${j.total}`) : p.funnel ? linha('Primeiro funil', p.funnel) : '',
-      p.last ? linha(p.last.me ? 'Você disse por último' : 'O lead disse por último', textoDe(p.last).slice(0, 300), ago(p.last.t)) : '',
-      ...(p.vendas || []).map((v) => linha(`${VST[v.st]} · ${money(v.valor, v.moeda)}`, v.produto, quando(v.t))),
-      p.solta ? linha('Sem conversa ligada', 'Abra a conversa do comprador no painel e toque na caixa, no topo.') : '',
-      ...p.plans.slice(-5).map((x) => linha('Follow-up ' + (x.st === 'on' && x.at < now() ? (M.online ? 'na vez de sair' : 'atrasado: PC sem sinal') : PST[x.st] || x.st), x.err, quando(x.at))),
-      ...tags.map((t) => linha(t, 'etiqueta', ago(p.tags[t]))),
-      p.arrive ? linha('Chegou', '', quando(p.arrive)) : ''),
-    p.last ? h('a', { class: 'btn', href: '/#c=' + p.chat }, 'Abrir conversa') : '');
+const casa = () => { if (pilha.length > 1) history.go(1 - pilha.length); };
+onpopstate = (e) => { const n = (e.state && e.state.n) || 0; if (n < pilha.length - 1) pilha.length = n + 1; else if (n) return history.go(-n); if (pilha.length === 1) aberto = false; mostra(true); };
+function mostra(foco) { pinta(); if (cena) { cena.foca(focoDe()); cena.reenquadra(); } if (foco) (topoDe().t === 'busca' ? $('#q') || $('#tit') : $('#tit')).focus({ preventScroll: true }); }
+const abreFicha = (p) => abre({ t: 'ficha', p: p.k, sala: p.floor === 'rua' ? null : p.floor });
+const tx = (b, sub, cls = 'sub') => h('div', { class: 'tx' }, h('b', {}, b), sub ? h('span', { class: cls }, sub) : '');
+const linha = (b, sub, meta) => h('div', { class: 'row solta' }, tx(b, sub), meta ? h('span', { class: 'meta' }, meta) : '');
+const pessoa = (p, onde) => h('button', { class: 'row', 'data-f': p.k, onclick: () => abreFicha(p) }, tx(nomeDe(p), (onde ? NOME[p.floor] + ' · ' : '') + (p.why || (p.last ? (p.last.me ? 'Você: ' : '') + textoDe(p.last).slice(0, 90) : p.job ? p.job.funnel : p.venda ? VST[p.venda.st] : ''))), h('span', { class: 'meta' }, ago(p.t)));
+// shortcut: mostra os 200 primeiros; paginar se um andar passar disso
+const cartao = (ps, onde) => [h('div', { class: 'card' }, ...ps.slice(0, 200).map((p) => pessoa(p, onde))), ps.length > 200 ? h('p', { class: 'sub' }, `Mostrando 200 de ${ps.length}.`) : ''];
+const andares = () => h('div', { class: 'card' }, ...[...(cena ? [] : ANDARES), 'rua'].map((k) => h('button', { class: 'row', 'data-f': 'andar' + k, onclick: () => abre({ t: 'sala', k }) }, tx(NOME[k], DIZ[k]), h('span', { class: 'meta' }, String(M.people.filter((p) => p.floor === k).length)))));
+const VISTAS = {
+  agora() {
+    const a = agora(M, now()), oi = !localStorage.getItem('zfcasa');
+    return [a.length ? `Agora: ${a.length} ${a.length === 1 ? 'ação' : 'ações'}` : 'Tudo em dia', a.length ? `${nomeDe(a[0].p)} · ${a[0].texto.toLowerCase()} há ${ago(a[0].t)}`.replace('há agora', 'agora') : M.people.length ? 'Ninguém esperando você' : 'Nenhum lead ainda. O próximo entra pela Recepção.', [
+      oi ? h('div', { class: 'card oi' }, h('p', {}, 'Pessoas são leads. Morcegos são a automação. Quanto mais alto o andar, mais perto da venda. Toque em alguém ou na placa de um andar.'), h('button', { class: 'btn sec', 'data-f': 'oi', onclick: () => { localStorage.setItem('zfcasa', 1); pinta(); $('#tit').focus(); } }, 'Entendi')) : '',
+      a.length ? h('div', { class: 'card' }, ...a.slice(0, 100).map((x) => h('button', { class: 'row', 'data-f': x.p.k, onclick: () => abreFicha(x.p) }, h('i', { class: 'selo n' + x.n }), tx(nomeDe(x.p), x.n === 1 ? textoDe(x.p.last).slice(0, 90) : x.texto, x.n === 1 ? 'sub' : 'sub t' + x.n), h('span', { class: 'meta' }, ago(x.t))))) : '',
+      andares(), h('details', {}, h('summary', {}, 'Como ler a casa'), 'Só a operação de Portugal. A barra sobre a cabeça é a paciência: esvazia em 2 h sem a sua resposta. Cada carta iluminada na sala dos Clientes é uma venda do mês. Aqui aparecem os follow-ups programados por lead; os da tela Follow-ups (etapas) ficam só na extensão. No PC, deixe o WhatsApp Web visível, ao lado ou em outro monitor: coberto, o Chrome atrasa os envios.')]];
+  },
+  sala({ k }) { const ps = M.people.filter((p) => p.floor === k).sort((a, b) => b.t - a.t); return [`${NOME[k]} · ${ps.length}`, DIZ[k], ps.length ? cartao(ps) : [h('p', { class: 'vazio' }, 'Ninguém aqui agora.')]]; },
+  grupo({ ks }) { const ps = ks.map((k) => M.people.find((p) => p.k === k)).filter(Boolean); return ['Quem você quer ver?', `${ps.length} pessoas neste ponto`, cartao(ps)]; },
+  busca() {
+    const n = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = n(termo).trim(), dq = q.replace(/\D/g, '');
+    const ps = q.length < 2 ? [] : M.people.filter((p) => n(p.name).includes(q) || (dq.length > 1 && p.phone.includes(dq))).sort((a, b) => b.t - a.t).slice(0, 20);
+    return ['Buscar lead', 'nome ou parte do telefone', [h('input', { class: 'campo', id: 'q', 'data-f': 'q', type: 'search', 'aria-label': 'Nome ou telefone', autocomplete: 'off', value: termo, oninput: (e) => { termo = e.target.value; const i = e.target.selectionStart; pinta(); const c = $('#q'); c.focus(); c.setSelectionRange(i, i); } }), ...(ps.length ? cartao(ps, true) : [h('p', { class: 'vazio' }, q.length < 2 ? 'Digite pelo menos 2 letras ou números.' : 'Ninguém com esse nome ou número.')])]];
+  },
+  ficha({ p: k }) {
+    const p = M.people.find((x) => x.k === k); if (!p) return ['Lead', 'saiu da lista', [h('p', { class: 'vazio' }, 'Este lead não aparece mais na última leitura.')]];
+    const j = p.job, tags = Object.keys(p.tags).sort((a, b) => p.tags[b] - p.tags[a]), a = agora(M, now()).find((x) => x.p === p);
+    return [nomeDe(p), [NOME[p.floor], p.why, p.name && p.phone && '+' + p.phone].filter(Boolean).join(' · '), [
+      a ? h('p', { class: 't' + a.n, style: 'margin:0 4px 10px;font-weight:600' }, `${a.texto} há ${ago(a.t)}`.replace('há agora', 'agora')) : '',
+      p.last ? h('div', { class: 'card' }, linha(p.last.me ? 'Você disse por último' : 'O lead disse por último', textoDe(p.last).slice(0, 300), ago(p.last.t))) : '',
+      p.last ? h('a', { class: 'btn', 'data-f': 'conv', style: 'margin-bottom:12px', href: '/#c=' + p.chat, ...(largo.matches ? { target: '_blank' } : {}) }, 'Abrir conversa') : '',
+      h('div', { class: 'card' },
+        p.guest ? linha(j.test ? 'Teste do funil' : 'Conversa não identificada', j.test ? 'Enviado para você mesmo.' : 'A extensão manda só o nome, e ele não bate com um único lead.') : '',
+        ...(p.vendas || []).map((v) => linha(`${VST[v.st]} · ${money(v.valor, v.moeda)}`, v.produto, quando(v.t))),
+        p.solta ? linha('Sem conversa ligada', 'Abra a conversa do comprador no painel e toque na caixa, no topo.') : '',
+        j ? linha(j.funnel, j.state === 'error' ? 'Falhou: ' + j.status : j.status, `${j.done}/${j.total}`) : p.funnel ? linha('Primeiro funil', p.funnel) : '',
+        ...p.plans.slice(-5).map((x) => linha('Follow-up ' + (x.st === 'on' && x.at < now() ? (M.online ? 'na vez de sair' : 'atrasado: PC sem sinal') : PST[x.st] || x.st), x.err, quando(x.at))),
+        ...tags.map((t) => linha(t, 'etiqueta', ago(p.tags[t]))), p.arrive ? linha('Chegou', '', quando(p.arrive)) : '')]];
+  },
+};
+function pinta() {
+  if (!M) return; const v = topoDe(), [tit, sub, kids] = VISTAS[v.t](v); visao = v.t + (v.k || v.p || '');
+  $('#tit').textContent = tit; $('#subt').textContent = sub; $('#volta').hidden = v.t === 'agora'; $('#painel').className = aberto ? '' : 'fechado';
+  $('#abre').setAttribute('aria-expanded', aberto); $('#abre').setAttribute('aria-label', aberto ? 'Fechar a lista' : 'Abrir a lista'); $('#abre use').setAttribute('href', aberto ? '#i-desce' : '#i-sobe');
+  troca($('#corpo'), kids);
 }
+$('#volta').onclick = () => history.back();
+$('#abre').onclick = () => { aberto = !aberto; pinta(); if (cena) cena.reenquadra(); };
+$('.cab .tx').onclick = () => { if (!largo.matches && !aberto) $('#abre').click(); };
+$('#lupa').onclick = () => topoDe().t !== 'busca' && M && abre({ t: 'busca' });
+const pausado = () => { $('#pausa').setAttribute('aria-pressed', quieto); $('#pausa').setAttribute('aria-label', quieto ? 'Animar' : 'Pausar animação'); $('#pausa use').setAttribute('href', quieto ? '#i-anda' : '#i-pausa'); if (cena) cena.seco(quieto); };
+$('#pausa').onclick = () => { quieto = !quieto; pausado(); };
+onkeydown = (e) => {
+  if (e.key === 'Escape' && pilha.length > 1) return history.back();
+  if (e.target.closest('input') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '/') { e.preventDefault(); $('#lupa').click(); }
+  const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d && cena && !e.target.closest('.corpo')) { e.preventDefault(); topoDe().t === 'sala' ? cena.vizinho(d) : abre({ t: 'sala', k: d > 0 ? ANDARES[0] : ANDARES[6] }); }
+};
+/** No PC o placar mora na coluna; no celular, na barra do alto. */
+const arruma = () => { largo.matches ? $('#painel').prepend($('#placar')) : $('#topo .in').after($('#placar')); if (cena) cena.reenquadra(); };
+largo.onchange = arruma; arruma();
 
 /* ============================== Cena ============================== */
-const cv = $('#cv'), g = cv.getContext('2d'), bg = document.createElement('canvas'), pred = $('#pred');
-const ROOF = 88, STREET = 44, INK = '#23263a', WALL = ['#f1e0b8', '#cfe0cf', '#ecd2c4', '#cddcec', '#ddd5ec', '#bcc5de', '#e8dcc6'];
-const SHIRT = ['#e07a5f', '#4f9d83', '#e0a83e', '#4f86b8', '#a06fb0', '#d0587e', '#5d6fc4'], SKIN = ['#f3cfae', '#d9a47a', '#a8714b', '#74492f'], HAIR = ['#2b2320', '#6b4226', '#c98f3c', '#8f3b2a', '#77787f'], PANTS = ['#4a5170', '#70614f', '#3f6272'];
-let VW = 0, S = 1, FH = 112, BX = 0, BW = 0, EX = 0, H = 0, bgKey = '';
-const actors = new Map(), planes = [], placas = {};
-let desks = [], cab = 6, lift = null, signal = 0, T0 = performance.now();
-const hash = (s) => { let x = 7; for (const c of s) x = Math.imul(x ^ c.codePointAt(0), 16777619); x = Math.imul(x ^ (x >>> 15), 2246822519); return (x ^ (x >>> 13)) >>> 0; };
-const chao = (fl) => ROOF + fl * FH + FH - 8;
-const R = (c, x, y, w, hh, col, r = 0) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, hh, r); c.fill(); };
-const O = (c, x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
-const L = (c, col, w, ...pts) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); };
-const LX = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const lisboa = () => LX.format(new Date()).split(':').map(Number); // a operação é em Portugal: céu e relógio seguem Lisboa
-const hora = () => lisboa()[0];
-const noite = () => hora() >= 19 || hora() < 6;
-const ceu = () => (noite() ? '#141a2e' : hora() >= 17 ? '#d98e73' : '#8fb8de');
-const deskX = (i) => BX + 14 + (i + 0.5) * ((EX - BX - 20) / 5);
-
-function layout() {
-  VW = pred.clientWidth;
-  S = Math.min(1.4, Math.max(VW > 700 ? 0.86 : 1, (innerHeight - 120 - ROOF - STREET) / 7 / 116)); // no PC o prédio encolhe até caber inteiro na tela
-  FH = Math.round(116 * S); BW = Math.min(VW - 16, 940); BX = Math.round((VW - BW) / 2); EX = BX + BW - 54; H = ROOF + FH * 7 + STREET;
-  const d = Math.min(2, devicePixelRatio || 1);
-  for (const c of [cv, bg]) { c.width = VW * d; c.height = H * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); }
-  cv.style.height = H + 'px'; bgKey = '';
-  [...ANDARES, 'rua'].forEach((k, i) => {
-    if (!placas[k]) pred.append((placas[k] = h('button', { class: 'placa', onclick: () => M && lista(NOME[k][0], de(k)) })));
-    Object.assign(placas[k].style, k === 'rua' ? { right: BX + 4 + 'px', top: H - 33 + 'px', left: '' } : { left: BX + 10 + 'px', top: ROOF + i * FH + 7 + 'px' });
-  });
-  if (M) senta(true);
-}
-
-/** Vagas de um andar: com folga cabe o nome; cheio, duas fileiras apertadas. */
-function vagas(fl, n) {
-  const w = EX - BX - 24, wide = 58 * S, slim = 26 * S, one = Math.floor(w / wide), names = n <= one, per = names ? one : Math.floor(w / slim);
-  return { names, cap: names ? one : Math.min(30, per * 2), // 30 por andar: o mesmo PC está rodando o WhatsApp Web
-    at: (i) => ({ x: BX + 16 + ((i % per) + 0.5 + (i >= per ? 0.5 : 0)) * (names ? wide : slim), back: i >= per }) };
-}
-function anda(a, x, fl, jump) {
-  const viajam = [...actors.values()].filter((o) => o.path.some((q) => q.fl !== o.fl)).length;
-  if (reduce || jump || (fl !== a.fl && viajam >= 6)) { a.x = x; a.fl = fl; a.path = []; return; } // muita gente ao mesmo tempo: troca direto
-  const last = a.path[a.path.length - 1] || a;
-  if (last.x === x && last.fl === fl) return;
-  a.path = fl === a.fl ? [{ x, fl }] : [...(Number.isInteger(a.fl) ? [{ x: EX + 25, fl: a.fl }] : []), { x: EX + 25, fl }, { x, fl }];
-}
-function senta(jump) {
-  const vivos = new Set();
-  ANDARES.forEach((k, fl) => {
-    const ps = de(k), v = vagas(fl, ps.length), on = k === 'central' ? ps.slice(0, 5) : ps.slice(0, v.cap), used = new Set();
-    for (const p of on) { const a = actors.get(p.k); if (a && a.floor === k && a.slot < v.cap && !used.has(a.slot)) used.add(a.slot); else if (a) a.slot = -1; }
-    let free = 0;
-    for (const p of on) {
-      vivos.add(p.k);
-      let a = actors.get(p.k);
-      const novo = !a;
-      if (novo) actors.set(p.k, (a = { k: p.k, h: hash(p.k), x: BX - 24, fl: 6, slot: -1, path: [], jump: -1e4, pousa: -1e4 }));
-      if (a.slot < 0 || a.floor !== k) { while (used.has(free)) free++; a.slot = free; used.add(free); }
-      const s = k === 'central' ? { x: deskX(Math.max(0, desks.findIndex((j) => j.k === p.k))) + 20 * S, back: false } : v.at(a.slot);
-      Object.assign(a, { p, floor: k, back: s.back, names: v.names || k === 'central', out: false });
-      anda(a, s.x, fl, jump);
-    }
-    const mais = ps.length - on.length;
-    placas[k].replaceChildren(h('b', {}, NOME[k][0], h('i', {}, String(ps.length))), h('span', {}, mais ? `+${mais} fora da cena` : BW > 600 ? NOME[k][1] : ''));
-  });
-  const rua = de('rua');
-  placas.rua.replaceChildren(h('b', {}, NOME.rua[0], h('i', {}, String(rua.length))));
-  for (const [k, a] of actors) if (!vivos.has(k) && !a.out) {
-    if (jump || reduce || !rua.some((p) => p.k === k)) actors.delete(k); else { a.out = true; a.floor = ''; anda(a, BX - 30, 6); if (!a.path.length) actors.delete(k); }
-  }
-}
-const chegou = (a) => { a[a.festa ? 'jump' : 'pousa'] = performance.now(); a.festa = false; };
-const fala = (a, text, col) => { if (a) a.bal = { text: text.length > 28 ? text.slice(0, 27) + '…' : text, col, t0: performance.now(), until: performance.now() + 5000 }; };
-
-/** Quadro novo: compara com o anterior e anima só o que mudou de verdade. */
-function apply(m, news) {
-  const old = M, was = new Map(old ? old.people.map((p) => [p.k, p]) : []);
-  const replay = !old || seenEvFresh;
-  seenEvFresh = false;
-  M = m; desks = m.jobs.slice(0, 5);
-  hud(); senta(replay);
-  if (replay) return;
-  for (const e of news) {
-    const fim = e.k === 'job' && !e.bad && e.chatId; // funil curto termina entre duas leituras: só o aviso de fim conta que ele existiu
-    const p = (fim || (e.k === 'msg' && !e.me)) && m.people.find((x) => x.last && x.last.chatId === e.chatId);
-    if (p) fala(actors.get(p.k), fim ? e.title : textoDe(e), fim ? '#1d4f91' : '');
-  }
-  for (const p of m.people) {
-    const o = was.get(p.k), a = actors.get(p.k); if (!a) continue;
-    const obj = Object.keys(p.tags).find((t) => /^Objeção: /.test(t) && !(o && o.tags[t]));
-    if (o && obj) fala(a, obj.slice(9), '#c8373c');
-    const rmk = Object.keys(p.tags).find((t) => /^Remarketing \d+$/.test(t) && !(o && o.tags[t]));
-    if (o && rmk) fala(a, rmk, '#1d4f91');
-    if (p.floor === 'checkout' && (!o || o.floor !== 'checkout')) fala(a, VST[p.venda.st], '#9a5b12');
-    if (p.floor === 'cliente' && (!o || o.floor !== 'cliente')) { signal = performance.now() + 8000; a.festa = true; if (!a.path.length) chegou(a); fala(a, 'Comprei', '#1f7a4d'); }
-    const oj = old.jobs.find((x) => x.k === p.k);
-    if (p.job && p.job.done > (oj ? oj.done : 0)) planes.push({ i: desks.findIndex((x) => x.k === p.k), k: p.k, t: performance.now() });
-  }
-}
-let seenEvFresh = true;
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { seenEvFresh = true; segue(); } });
-
-/* ---------- cenário fixo (refeito só quando muda a hora, o tamanho ou o sinal) ---------- */
-function cenario() {
-  const c = bg.getContext('2d'), sky = ceu(), nt = noite();
-  R(c, 0, 0, VW, H, sky);
-  if (nt) for (let i = 0; i < VW / 9; i++) { const q = hash('e' + i * 97); R(c, q % VW, (q >>> 7) % (H * 0.6), 1.5, 1.5, '#8d97b8'); }
-  for (let x = -20, i = 0; x < VW; i++) { // prédios vizinhos
-    const q = hash('p' + i * 31), w = 46 + (q % 50), t = H * 0.35 + (q >>> 5) % (H * 0.4), col = nt ? '#1d2540' : hora() >= 17 ? '#b87160' : '#7aa3ca';
-    R(c, x, t, w, H - t, col);
-    for (let y = t + 14; y < H - 60; y += 26) for (let k = x + 9; k < x + w - 12; k += 16) if (hash(k + 'j' + y) % 3) R(c, k, y, 7, 10, nt ? (hash(y + 'l' + k) % 4 ? '#2a3458' : '#e6bd6a') : 'rgba(255,255,255,.18)');
-    x += w + 6;
-  }
-  R(c, 0, H - STREET, VW, STREET, nt ? '#2a2e3d' : '#6d7282');
-  R(c, 0, H - STREET, VW, 5, '#9aa0b2');
-  for (let x = 8; x < VW; x += 44) R(c, x, H - 14, 22, 3, '#d9d3b4');
-  R(c, BX - 5, ROOF - 9, BW + 10, FH * 7 + 9, INK, 3);
-  R(c, BX - 9, ROOF - 14, BW + 18, 9, '#3a3f5c', 2);
-  ANDARES.forEach((k, i) => {
-    const y = ROOF + i * FH, f = chao(i), w = EX - BX - 4;
-    R(c, BX + 2, y, w, FH - 6, WALL[i]);
-    R(c, BX + 2, f - 3, w, 5, 'rgba(35,38,58,.28)');
-    const janela = (x) => { R(c, x, y + 18, 38, 40 * S, '#fff8ea', 2); R(c, x + 3, y + 21, 32, 40 * S - 6, sky); R(c, x + 18, y + 21, 2, 40 * S - 6, '#fff8ea'); };
-    for (let x = BX + BW * 0.36; x < EX - 190; x += 130) if (k !== 'central') janela(x);
-    if (['cliente', 'atendimento', 'recepcao'].includes(k)) janela(EX - (BW > 600 ? 150 : 104));
-    if (BW > 600) for (let x = BX + BW * 0.36 + 84; x < EX - 60; x += 260) { L(c, INK, 1.5, [x, y], [x, y + 9]); c.fillStyle = '#3a3f5c'; c.beginPath(); c.arc(x, y + 18, 10, Math.PI, 0); c.fill(); R(c, x - 6, y + 18, 12, 3, '#ffe9a8', 1.5); }
-    mobilia(c, k, f, y);
-  });
-  R(c, EX, ROOF, 50, FH * 7 - 6, '#30354e'); L(c, '#555c7d', 1.5, [EX + 25, ROOF], [EX + 25, ROOF + FH * 7 - 6]);
-  for (let i = 0; i < 7; i++) R(c, EX, chao(i) + 2, 50, 6, INK);
-  R(c, BX - 5, chao(6) - 50 * S, 9, 50 * S, '#7fa8c9'); // porta
-}
-function mobilia(c, k, f, y) {
-  const r = EX - 8, W = '#8a5f42', W2 = '#6d4930';
-  const planta = (x) => { R(c, x - 6, f - 13, 12, 13, '#b5583c', 2); for (const [a, b] of [[-9, -30], [0, -38], [9, -31], [-4, -34], [5, -35]]) L(c, '#3d7f5c', 4, [x, f - 13], [x + a, f + b]); };
-  const quadro = (x, w, hh) => { R(c, x, y + 14, w, hh, '#fff', 2); R(c, x, y + 14, w, 3, INK); };
-  if (k === 'cliente') {
-    R(c, r - 92, f - 26, 84, 18, '#b0503f', 6); R(c, r - 96, f - 17, 92, 13, '#c96450', 5); R(c, r - 90, f - 4, 5, 4, INK); R(c, r - 15, f - 4, 5, 4, INK);
-    const n = Math.min(12, M ? M.mes : 0); for (let i = 0; i < n; i++) { const x = r - 120 - i * 14; R(c, x, f - 26, 11, 17, '#fff8ea', 1.5); R(c, x + 1.5, f - 24.5, 8, 14, '#4b3a7c', 1); O(c, x + 5.5, f - 17.5, 2.2, '#f2c879'); } if (n) R(c, r - 116 - n * 14, f - 9, n * 14 + 10, 4, W2); // uma carta por venda do mês
-    if (BW > 600) { R(c, r - 58, y + 46, 40, 4, W2); O(c, r - 38, y + 31, 8, '#e0a83e'); R(c, r - 40, y + 36, 4, 7, '#e0a83e'); R(c, r - 45, y + 42, 14, 4, '#b98322'); }
-  }
-  if (k === 'checkout') { R(c, r - 92, f - 28, 86, 28, '#3f7d6b', 3); R(c, r - 96, f - 32, 94, 5, '#e8eef5', 2); R(c, r - 40, f - 48, 22, 16, INK, 2); R(c, r - 37, f - 45, 16, 7, '#9fe0c0', 1); R(c, r - 78, f - 41, 11, 9, '#4f86b8', 1.5); }
-  if (k === 'negociacao') {
-    quadro(r - 84, 66, 34); L(c, '#4f86b8', 2.5, [r - 77, y + 41], [r - 64, y + 33], [r - 52, y + 37], [r - 28, y + 23]);
-    for (let x = r - 60; x > BX + BW * 0.6; x -= 130) { R(c, x - 26, f - 20, 56, 4, W, 1); R(c, x, f - 17, 5, 17, W2); for (const d of [-1, 1]) { R(c, x + 2 + d * 40 - 7, f - 13, 14, 3, '#5d6fc4', 1); R(c, x + 2 + d * 47 - 1, f - 28, 3, 28, '#4a59a6', 1); } }
-  }
-  if (k === 'atendimento') {
-    R(c, r - 106, f - 24, 100, 24, '#4f86b8', 3); R(c, r - 110, f - 28, 108, 5, '#e8eef5', 2);
-    for (const x of [r - 86, r - 40]) { R(c, x, f - 35, 18, 7, INK, 2); R(c, x - 2, f - 39, 22, 5, '#c8373c', 2); } // telefones
-  }
-  if (k === 'espera') { planta(r - 12); R(c, r - 58, f - 14, 30, 4, W); R(c, r - 45, f - 11, 4, 11, W2); R(c, r - 54, f - 17, 14, 3, '#e07a5f'); }
-  if (k === 'recepcao') { R(c, r - 92, f - 30, 84, 30, W, 3); R(c, r - 97, f - 34, 94, 6, W2, 2); if (BW > 600) planta(r - 122); }
-  if (k === 'central') { quadro(r - 58, 50, 28); for (let i = 0; i < 4; i++) R(c, r - 52, y + 22 + i * 5, 12 + (i * 11) % 26, 2, '#4f86b8'); }
-}
-
-/* ---------- personagens ---------- */
-function pessoa(a, t) {
-  const p = a.p, q = a.h, anda = a.path.length > 0, noAr = anda && a.path[0].fl !== a.fl && Math.abs(a.x - a.path[0].x) < 2, s = S * (a.back ? 0.9 : 1);
-  const j = (performance.now() - a.jump) / 420, v = j % 1, pulo = j < 3 ? [20, 12, 6][j | 0] * 4 * v * (1 - v) : 0; // três pulos, cada vez menores
-  const c = j < 3 ? Math.max(0, 1 - Math.min(v, 1 - v) * 6) : Math.max(0, 1 - (performance.now() - a.pousa) / 180); // amassa ao tocar o chão
-  const senta = a.floor === 'espera' && !anda && !a.back;
-  g.save(); g.translate(a.x, chao(a.fl) - (a.back ? 15 * S : 0) - pulo * s); g.scale(s * (1 + 0.12 * c), s * (1 - 0.1 * c));
-  const pant = PANTS[q % 3], shirt = p.guest ? '#8d93a8' : SHIRT[(q >>> 3) % 7], skin = SKIN[(q >>> 6) % 4], hair = HAIR[(q >>> 9) % 5];
-  const w = anda && !noAr ? Math.sin(a.x / (8 * s) + q) * 7 : 0, bob = anda ? Math.abs(w) * 0.25 : Math.sin(t * 1.8 + q) * 0.5;
-  if (senta) { R(g, -9, -9, 18, 3, '#5d6fc4', 1); R(g, -9, -24, 3, 24, '#4a59a6', 1); R(g, 6, -6, 3, 6, '#4a59a6'); L(g, pant, 5, [-2, -10], [7, -10], [7, -2]); }
-  else { L(g, pant, 5, [-3, -12], [-3 + w, -2]); L(g, pant, 5, [3, -12], [3 - w, -2]); }
-  g.translate(0, bob);
-  R(g, -7.5, -28, 15, 18, shirt, 5);
-  const aceno = p.vez && !anda && Math.sin(t * 1.3 + q) > 0.4; // está esperando você: levanta a mão
-  L(g, skin, 3.5, [-7.5, -24], [-10, -16 - w]);
-  L(g, skin, 3.5, [7.5, -24], aceno ? [12, -34 + Math.sin(t * 9) * 2] : [10, -16 + w]);
-  O(g, 0, -35, 7.5, skin);
-  g.fillStyle = hair; g.beginPath(); g.arc(0, -36, 8, Math.PI, 0); g.fill();
-  if (q % 3 === 1) { R(g, -8, -37, 4, 11, hair, 2); R(g, 4, -37, 4, 11, hair, 2); } else if (q % 3 === 2) O(g, 0, -45, 3.5, hair);
-  const pisca = Math.sin(t * 0.9 + q) > 0.985;
-  for (const x of [-2.6, 2.6]) R(g, x - 0.9, pisca ? -34 : -35.5, 1.8, pisca ? 0.8 : 2.4, INK);
-  L(g, INK, 1, [-1.8, -31], [1.8, -31]);
-  if (a.floor === 'checkout' && !anda) { R(g, 6, -21, 10, 7, '#4b3a7c', 1); R(g, 6, -19.5, 10, 1.6, '#f2c879'); } // cartão na mão
-  g.restore();
-  if (anda && noAr) return;
-  const top = chao(a.fl) - (a.back ? 15 * S : 0) - 47 * s;
-  if (p.vez) { // paciência: cheia quando o lead acabou de falar, vazia depois de 2 h sem resposta
-    const v = Math.max(0.08, 1 - (now() - p.last.t) / 7200e3), y = top - (a.names ? 17 : 5);
-    R(g, a.x - 12, y, 24, 5, INK, 2.5); R(g, a.x - 11, y + 1, 22 * v, 3, v > 0.5 ? '#4cc38a' : v > 0.2 ? '#f2c879' : '#f0686c', 1.5);
-  }
-  if (p.alert) { O(g, a.x + 10 * s, top + 4, 5, '#c8373c'); R(g, a.x + 10 * s - 0.8, top + 1, 1.6, 3.6, '#fff'); R(g, a.x + 10 * s - 0.8, top + 5.6, 1.6, 1.6, '#fff'); }
-  else if (p.next < Infinity) { O(g, a.x + 10 * s, top + 4, 5.5, '#fff'); g.strokeStyle = INK; g.lineWidth = 1.2; g.stroke(); L(g, INK, 1.2, [a.x + 10 * s, top + 1], [a.x + 10 * s, top + 4], [a.x + 10 * s + 2, top + 5]); }
-  if (a.names && !anda) { g.font = '500 11px Geist,system-ui,sans-serif'; g.textAlign = 'center'; g.fillStyle = M.online ? INK : '#fff'; const n = (p.name || (p.phone ? '…' + p.phone.slice(-4) : '?')).split(/\s+/)[0]; g.fillText(n.length > 9 ? n.slice(0, 8) + '…' : n, a.x, top - 3); }
-}
-function morcego(x, y, s, t, modo) { // modo: voa | digita | cochila | dorme (de ponta-cabeça)
-  g.save(); g.translate(x, y); g.scale(s, modo === 'dorme' ? -s : s);
-  const f = modo === 'voa' ? Math.sin(t * 13) : modo === 'digita' ? Math.sin(t * 17) * 0.25 - 0.4 : -0.7;
-  g.fillStyle = '#3d4263';
-  for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * 4, -14); g.quadraticCurveTo(d * 14, -20 - f * 9, d * 20, -11 - f * 8); g.quadraticCurveTo(d * 15, -10 - f * 3, d * 13, -5 - f * 3); g.quadraticCurveTo(d * 9, -8, d * 5, -4); g.fill(); }
-  g.fillStyle = INK; g.beginPath(); g.ellipse(0, -10, 7, 9.5, 0, 0, 7); g.fill();
-  for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * 1.5, -17); g.lineTo(d * 6.5, -25); g.lineTo(d * 6.5, -14); g.fill(); }
-  const fecha = modo === 'cochila' || modo === 'dorme' || Math.sin(t * 0.8 + x) > 0.98;
-  for (const d of [-1, 1]) fecha ? L(g, '#fff', 1.1, [d * 3 - 1.5, -13], [d * 3 + 1.5, -13]) : (O(g, d * 3, -13, 2.3, '#fff'), O(g, d * 3, -12.6, 1, INK));
-  g.restore();
-  if (modo === 'cochila') { const z = (t * 0.6 + x) % 1; g.globalAlpha = 1 - z; g.font = '500 11px Geist,system-ui,sans-serif'; g.textAlign = 'center'; g.fillStyle = INK; g.fillText('z', x + 13 + z * 5, y - 22 * s - z * 12); g.globalAlpha = 1; }
-}
-function central(t) {
-  const f = chao(5);
-  for (let i = 0; i < 5; i++) {
-    const j = desks[i], x = deskX(i) - 8 * S, err = j && j.state === 'error';
-    if (M && !M.online) { const y = ROOF + 5 * FH; L(g, '#8a90ad', 1.5, [x, y], [x, y + 42 * S]); morcego(x, y + 41 * S, S, t + i, 'dorme'); } // PC sem sinal: dormem pendurados
-    else morcego(x, f - 16 * S, S, t + i, j && !j.wait && !err ? 'digita' : 'cochila');
-    R(g, x - 21 * S, f - 18 * S, 42 * S, 4, '#8a5f42', 1); R(g, x - 18 * S, f - 15 * S, 3, 15 * S, '#6d4930'); R(g, x + 15 * S, f - 15 * S, 3, 15 * S, '#6d4930');
-    if (!j) continue;
-    R(g, x - 15 * S, f - 13 * S, 30 * S, 12 * S, err ? '#c8373c' : '#1d4f91', 2); // visor da mesa: etapa do funil
-    g.font = `500 ${10 * S}px "Geist Mono",monospace`; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(err ? 'erro' : `${j.done}/${j.total}`, x, f - 5 * S);
-    R(g, x - 13 * S, f - 3 * S, 26 * S * Math.min(1, j.done / Math.max(1, j.total)), 1.5 * S, '#f2c879');
-  }
-}
-function balao(a) {
-  const b = a.bal; if (!b) return;
-  if (performance.now() > b.until) { a.bal = null; return; }
-  g.font = '500 12px Geist,system-ui,sans-serif';
-  const w = g.measureText(b.text).width + 18, d = a.x + 20 * S + w < EX + 44 ? 1 : -1; // ao lado da cabeça: em cima, a placa do andar cobriria
-  const x = d > 0 ? a.x + 17 * S : a.x - 17 * S - w, y = chao(a.fl) - (a.back ? 15 * S : 0) - 35 * S - 13, px = d > 0 ? x : x + w;
-  const e = reduce ? 1 : Math.max(0, Math.min(1, (performance.now() - b.t0) / 200, (b.until - performance.now()) / 150)), z = 0.95 + 0.05 * e;
-  g.save(); g.globalAlpha = e; g.translate(px, y + 12); g.scale(z, z); g.translate(-px, -y - 12);
-  g.fillStyle = INK; g.beginPath(); g.roundRect(x - 1.5, y - 1.5, w + 3, 27, 9); g.fill();
-  R(g, x, y, w, 24, b.col || '#fff', 8);
-  g.fillStyle = b.col || '#fff'; g.beginPath(); g.moveTo(px + d, y + 7); g.lineTo(px + d, y + 17); g.lineTo(px - d * 7, y + 13); g.fill();
-  g.fillStyle = b.col ? '#fff' : INK; g.textAlign = 'left'; g.fillText(b.text, x + 9, y + 16); g.restore();
-}
-
-/* ---------- laço: 30 quadros por segundo com algo acontecendo, 15 em repouso, parado com a aba escondida ---------- */
-let prev = 0, raf = 0, quadro = 0;
-const segue = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }; // um laço só, mesmo voltando para a aba
-const pinta = () => { $('#pausa').textContent = reduce ? 'Animar' : 'Pausar'; $('#pausa').setAttribute('aria-pressed', reduce); };
-$('#pausa').onclick = () => { reduce = !reduce; pinta(); if (M) senta(true); segue(); };
-pinta();
-function frame(ts) {
-  if (document.hidden) return;
-  if (reduce) { clearTimeout(quadro); quadro = setTimeout(segue, 1000); } else segue();
-  const agito = planes.length || signal > performance.now() || [...actors.values()].some((a) => a.path.length || performance.now() - Math.max(a.jump, a.pousa, a.bal ? a.bal.t0 : 0) < 1300);
-  if (!reduce && ts - prev < (agito ? 32 : 65)) return;
-  const dt = Math.min(0.1, (ts - prev) / 1000), t = reduce ? 0 : (ts - T0) / 1000; prev = ts;
-  const off = !!M && !M.online, key = [VW, H, hora(), M && M.mes].join();
-  if (key !== bgKey) { bgKey = key; cenario(); }
-  g.drawImage(bg, 0, 0, VW, H);
-
-  // telhado: lua ou sol, antena, morcego-sinal quando sai um pedido
-  if (signal > performance.now()) {
-    const lx = BX + 40, sx = Math.min(VW - 70, BX + BW * 0.55);
-    g.fillStyle = 'rgba(242,214,140,.35)'; g.beginPath(); g.moveTo(lx - 6, ROOF - 14); g.lineTo(sx - 30, 32); g.lineTo(sx + 30, 62); g.lineTo(lx + 6, ROOF - 14); g.fill();
-    O(g, sx, 46, 38, '#f2d68c'); morcego(sx, 62, 1.5, 0, 'digita');
-  } else O(g, BX + BW * 0.78, 40, 17, noite() ? '#e9e4cf' : '#f7dd8b');
-  const ax = EX + 25; L(g, INK, 3, [ax, ROOF - 14], [ax, ROOF - 52]); L(g, INK, 2, [ax - 9, ROOF - 42], [ax + 9, ROOF - 42]);
-  O(g, ax, ROOF - 55, 4, off ? '#f0686c' : Math.sin(t * 4) > 0 || reduce ? '#4cc38a' : '#2c7a54');
-  if (!off) for (let i = 0; i < 3; i++) morcego(((t * (26 + i * 9) + i * 330) % (VW + 80)) - 40, 34 + i * 17 + Math.sin(t * 1.4 + i * 2) * 9, 0.5, t + i, 'voa');
-
-  if (off) { g.fillStyle = 'rgba(10,12,26,.6)'; g.fillRect(BX + 2, ROOF, BW - 4, FH * 7 - 6); } // PC sem sinal: luzes apagadas
-
-  // relógio de verdade na sala de espera
-  const [lh, lm] = lisboa(), cx = EX - 26, cy = ROOF + 4 * FH + 24, hand = (ang, r, w) => L(g, INK, w, [cx, cy], [cx + Math.sin(ang) * r, cy - Math.cos(ang) * r]);
-  O(g, cx, cy, 16, INK); O(g, cx, cy, 13.5, '#fff'); hand(((lh % 12) + lm / 60) * Math.PI / 6, 7, 2.2); hand(lm * Math.PI / 30, 11, 1.5);
-
-  for (const a of actors.values()) { // caminhada e elevador
-    const q = a.path[0]; if (!q) continue;
-    const sobe = a.path.some((p) => p.fl !== a.fl), aqui = lift === a && (a.x > EX || Math.abs(cab - a.fl) < 0.02);
-    if (sobe && !lift && a.x > EX - 16) lift = a;
-    const dx = (sobe && !aqui && a.x <= EX ? EX - 14 : q.x) - a.x, df = q.fl - a.fl; // sem a cabine no andar, espera na porta
-    if (Math.abs(dx) > 1) a.x += Math.sign(dx) * Math.min(Math.abs(dx), dt * Math.max(95, BW / 5));
-    else if (Math.abs(df) > 0.01) { a.fl += Math.sign(df) * Math.min(Math.abs(df), dt * Math.min(2.6, 0.5 + 4 * Math.abs(df))); if (Math.abs(q.fl - a.fl) <= 0.01) a.fl = q.fl; }
-    else if (!sobe || aqui) { a.x = q.x; a.fl = q.fl; a.path.shift(); if (!a.path.length) { chegou(a); if (a.out) actors.delete(a.k); } }
-  }
-  if (lift && (actors.get(lift.k) !== lift || (lift.x < EX && !lift.path.some((p) => p.fl !== lift.fl)))) lift = null;
-  const vai = (lift ? lift.fl : 6) - cab;
-  cab = lift && lift.x > EX ? lift.fl : cab + Math.sign(vai) * Math.min(Math.abs(vai), dt * 3);
-  const cy2 = chao(cab); R(g, EX + 5, cy2 - 60 * S, 40, 62 * S, '#f2c879', 3); R(g, EX + 8, cy2 - 57 * S, 34, 56 * S, '#fff3d6', 2);
-
-  morcego(EX - 58, chao(6) - 33, S, t, off ? 'cochila' : 'digita'); // recepcionista
-  if (BW > 500) morcego(EX - 128, chao(1) - 2, S, t + 2, off ? 'cochila' : 'digita'); // caixa
-  central(t);
-  const list = [...actors.values()].sort((a, b) => (b.back ? 1 : 0) - (a.back ? 1 : 0));
-  for (const a of list) pessoa(a, t);
-  for (let i = planes.length; i--;) { // avião de papel: uma etapa do funil saiu
-    const p = planes[i], a = actors.get(p.k), u = (performance.now() - p.t) / 1100;
-    if (u >= 1 || !a || p.i < 0) { planes.splice(i, 1); continue; }
-    const x0 = deskX(p.i) - 8 * S, y0 = chao(5) - 26 * S, x = x0 + (a.x - x0) * u, y = y0 + (chao(a.fl) - 30 * S - y0) * u - Math.sin(u * 3.14) * 34;
-    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x + 11, y); g.lineTo(x - 9, y - 7); g.lineTo(x - 4, y); g.lineTo(x - 9, y + 6); g.fill(); L(g, INK, 1, [x + 11, y], [x - 4, y]);
-  }
-  for (const a of list) balao(a);
-}
-cv.onclick = (e) => {
-  const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-  const hit = [...actors.values()].map((a) => ({ a, d: Math.hypot(a.x - x, chao(a.fl) - (a.back ? 15 * S : 0) - 24 * S - y) })).sort((p, q) => p.d - q.d)[0];
-  if (hit && hit.d < 30 * S && !hit.a.out) ficha(hit.a.p);
-};
-let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(layout, 80); }).observe(pred.parentElement);
-layout(); segue(); poll();
+const ceu = () => { const n = hora(); document.documentElement.dataset.turno = n >= 19 || n < 6 ? 'noite' : n >= 17 ? 'tarde' : 'dia'; $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); if (cena) cena.hora(n); };
+ceu(); setInterval(ceu, 60000);
+/** Sem WebGL a casa não aparece, mas a lista, a busca e os andares continuam. */
+function semCena(e) { console.warn('Cena 3D indisponível:', e); try { if (cena) cena.descarta(); } catch {} cena = null; $('#cena').replaceChildren(h('p', { class: 'vazio', style: 'margin-top:40dvh' }, 'A cena 3D não abriu neste aparelho. A lista funciona normalmente.')); aberto = true; pinta(); }
+poll();
+import('./escritorio3d/motor.js').then(({ criaCena }) => {
+  cena = criaCena($('#cena'), { andares: ANDARES, nomes: NOME, aoFalhar: semCena,
+    livre: () => (largo.matches ? { t: 84, r: 360, b: 12, l: 0 } : { t: $('#topo').offsetHeight + 6, r: 0, b: $('#painel').offsetHeight + 6, l: 0 }),
+    aoTocarPessoa: (ks) => { const p = M.people.find((x) => x.k === ks[0]); ks.length > 1 ? abre({ t: 'grupo', ks, sala: p && p.floor }) : p && abreFicha(p); },
+    aoMudar: (k) => { if (k === focoDe()) return; k ? abre({ t: 'sala', k }) : casa(); } });
+  window.cena = cena; cena.hora(hora()); pausado(); if (M) { cena.aplica(M, [], true); pinta(); }
+}).catch(semCena);
 </script>
 </body>
 </html>
