@@ -286,7 +286,7 @@ const ini = (c) => { const ch = (c.name || '').trim()[0] || ''; return /\p{L}/u.
 const KL = { image: 'Imagem', video: 'Vídeo', ptt: 'Áudio', audio: 'Áudio', document: 'Documento', sticker: 'Figurinha', location: 'Localização', vcard: 'Contato', multi_vcard: 'Contatos' };
 const AUD = ['ptt', 'audio'];
 const NEED = '2.15.2';
-const vOld = (v) => { const a = String(v || '0').split('.').map(Number), b = NEED.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== b[i]) return (a[i] || 0) < b[i]; } return false; };
+const vOld = (v, need = NEED) => { const a = String(v || '0').split('.').map(Number), b = need.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== b[i]) return (a[i] || 0) < b[i]; } return false; };
 const fmtClock = (s) => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const online = () => { const s = data && data.state; return !!(s && data.now - s.seen < 120000); };
 
@@ -720,22 +720,28 @@ ${next.length ? `<div class="gt">Próximos</div><div class="card">${next.map(row
 }
 function editFu(p) { draft = p; drawDraft(); $('#box').scrollTop = 0; }
 const localDT = (t) => new Date(t - new Date(t).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+const at9 = (d) => { const x = new Date(); x.setDate(x.getDate() + d); return x.setHours(9, 0, 0, 0); };
+const quick = [['30 min', () => Date.now() + 18e5], ['1 h', () => Date.now() + 36e5], ['3 h', () => Date.now() + 108e5], ['Amanhã 9h', () => at9(1)], ['3 dias', () => at9(3)], ['7 dias', () => at9(7)]];
+/* data, hora e "cancelar se responder": usado no follow-up e nos disparos automáticos */
+const whenBox = (p, sw = true) => `<label class="f1">Quando<input id="fat" type="datetime-local"></label><div class="sub" id="fpt"></div><div class="chips">${quick.map((q, i) => `<button class="tag" data-q="${i}">${q[0]}</button>`).join('')}</div>
+${sw ? `<div class="card"><div class="row"><div class="t"><b>Cancelar se ele responder antes</b></div><button class="sw" id="fst" role="switch" aria-checked="${!!p.stopOnReply}" aria-label="Cancelar se ele responder antes"></button></div></div>` : ''}`;
+function wireWhen(p) {
+  const setAt = (t) => { p.at = t; $('#fat').value = localDT(t); $('#fpt').textContent = /^351\d{9}$/.test(digits(openPhone)) ? 'Em Portugal: ' + new Date(t).toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon', weekday: 'short', hour: '2-digit', minute: '2-digit' }) : 'No horário deste aparelho'; };
+  setAt(p.at);
+  $('#fat').onchange = (e) => { const t = new Date(e.target.value).getTime(); if (t) { setAt(t); p.dirty = true; } };
+  document.querySelectorAll('#box [data-q]').forEach((b) => (b.onclick = () => { setAt(quick[b.dataset.q][1]()); p.dirty = true; }));
+  if ($('#fst')) $('#fst').onclick = (e) => { p.stopOnReply = !p.stopOnReply; e.currentTarget.setAttribute('aria-checked', p.stopOnReply); p.dirty = true; };
+}
 function drawDraft() {
-  const p = draft, at9 = (d) => { const x = new Date(); x.setDate(x.getDate() + d); return x.setHours(9, 0, 0, 0); };
-  const quick = [['30 min', () => Date.now() + 18e5], ['1 h', () => Date.now() + 36e5], ['3 h', () => Date.now() + 108e5], ['Amanhã 9h', () => at9(1)], ['3 dias', () => at9(3)], ['7 dias', () => at9(7)]];
+  const p = draft;
   $('#box').innerHTML = `<div class="fbar"><button class="ib" id="fbk" aria-label="Voltar">${ic('back')}</button><h2>${p.isNew ? 'Novo follow-up' : 'Editar follow-up'}</h2></div>
-<label class="f1">Quando<input id="fat" type="datetime-local"></label><div class="sub" id="fpt"></div><div class="chips">${quick.map((q, i) => `<button class="tag" data-q="${i}">${q[0]}</button>`).join('')}</div>
-<div class="card"><div class="row"><div class="t"><b>Cancelar se ele responder antes</b></div><button class="sw" id="fst" role="switch" aria-checked="${!!p.stopOnReply}" aria-label="Cancelar se ele responder antes"></button></div></div>
+${whenBox(p)}
 <div class="gt">Mensagens</div>${p.steps.map((s, i) => { const [ico, lb, acc] = FT[s.type], f = s.blob ? s.blob.name : s.file; return `<div class="card">${i ? `<label class="wt">Aguardar <input type="number" min="0" max="900" inputmode="numeric" data-w="${i - 1}" value="${p.steps[i - 1].delay}"> segundos</label>` : ''}<div class="stp"><div class="hd">${ic(ico)}<span>${lb}</span>${p.steps.length > 1 ? `<button class="ib" data-rm="${i}" aria-label="Remover">${ic('trash')}</button>` : ''}</div>${acc ? `<label class="pick">${ic(f ? ico : 'plus')}<span>${esc(f || 'Escolher arquivo')}</span><input type="file" accept="${acc}" data-file="${i}"></label>` : ''}${s.type === 'audio' ? '' : `<textarea rows="${acc ? 1 : 3}" maxlength="4096" data-t="${i}" placeholder="${acc ? 'Legenda (opcional)' : 'Escreva a mensagem'}" aria-label="${acc ? 'Legenda' : 'Texto'} da mensagem ${i + 1}">${esc(s.text)}</textarea><div class="chips">${KEYSF.map(([k, ins]) => `<button class="tag" data-k="${esc(ins)}" data-i="${i}">${k}</button>`).join('')}</div>`}</div></div>`; }).join('')}
 <div class="add4">${Object.entries(FT).map(([t, [ico, lb]]) => `<button data-add="${t}">${ic(ico)}${lb}</button>`).join('')}</div>
 <div class="sub" style="white-space:normal;margin-top:12px">Em {conjuge|essa pessoa}, o texto depois da barra é usado quando não há nome.</div>
 <button class="btn pri wide foot" id="fok">${p.isNew ? 'Programar' : 'Salvar'}</button>`;
   const all = (s, f) => document.querySelectorAll('#box ' + s).forEach(f), dirty = () => (p.dirty = true);
-  const setAt = (t) => { p.at = t; $('#fat').value = localDT(t); $('#fpt').textContent = /^351\d{9}$/.test(digits(openPhone)) ? 'Em Portugal: ' + new Date(t).toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon', weekday: 'short', hour: '2-digit', minute: '2-digit' }) : 'No horário deste aparelho'; };
-  setAt(p.at);
-  $('#fat').onchange = (e) => { const t = new Date(e.target.value).getTime(); if (t) { setAt(t); dirty(); } };
-  all('[data-q]', (b) => (b.onclick = () => { setAt(quick[b.dataset.q][1]()); dirty(); }));
-  $('#fst').onclick = (e) => { p.stopOnReply = !p.stopOnReply; e.currentTarget.setAttribute('aria-checked', p.stopOnReply); dirty(); };
+  wireWhen(p);
   const fitT = (t) => { t.style.height = 'auto'; t.style.height = Math.min(240, t.scrollHeight + 2) + 'px'; };
   all('[data-t]', (t) => { fitT(t); t.oninput = () => { p.steps[t.dataset.t].text = t.value; fitT(t); dirty(); }; });
   all('[data-k]', (b) => (b.onclick = () => { const t = $(`#box [data-t="${b.dataset.i}"]`); t.setRangeText(b.dataset.k, t.selectionStart, t.selectionEnd, 'end'); t.focus(); t.oninput(); }));
@@ -771,21 +777,40 @@ async function saveFu() {
 /* ---------- disparos automáticos (Entrega, Upsell…): um toque programa o fluxo montado na extensão ---------- */
 function flowAt(w) { // mesma regra de atOf em plans.js
   const now = new Date(), x = new Date(now), [h, m] = w.h.split(':');
-  x.setDate(x.getDate() + w.d); x.setHours(h, m, 0, 0);
-  if (x <= now) x.setDate(x.getDate() + 1);
+  if (w.m === 'min' || w.m === 'hora') return +now + w.n * (w.m === 'hora' ? 3600000 : 60000);
+  if (w.m === 'data') { const [a, b, c] = w.dt.split('-'); x.setFullYear(a, b - 1, c); }
+  else x.setDate(x.getDate() + (w.m === 'sem' ? (w.wd - x.getDay() + 7) % 7 : w.d));
+  x.setHours(h, m, 0, 0);
+  if (x <= now && w.m !== 'data') x.setDate(x.getDate() + (w.m === 'sem' ? 7 : 1));
   return +x;
 }
 function openAuto() {
   const fs = ((data && data.state && data.state.funnels) || []).filter((f) => f.when), plans = fuNow().plans;
-  const row = (f) => { const p = plans.find((x) => x.flow === f.id && ['on', 'sending', 'wait'].includes(x.st)); return `<button class="row" data-au="${esc(f.id)}"${p || !f.steps ? ' disabled' : ''}><span class="fd" style="background:${esc(f.color)}"></span><div class="t"><b>${esc(f.name)}</b><div class="sub" style="white-space:normal">${p ? 'Já programado: ' + esc(whenF(p.at)) : f.steps ? esc(whenF(flowAt(f.when))) : 'Vazio: monte na extensão, no PC'}</div></div></button>`; };
-  $('#box').innerHTML = `<h2>Disparos automáticos</h2><div class="sub">Toque para programar para ${esc(label({ name: openName, phone: openPhone }))}</div><div class="card">${fs.map(row).join('') || '<div class="empty">Atualize a extensão no PC para usar os disparos automáticos</div>'}</div>`;
-  document.querySelectorAll('#box [data-au]').forEach((b) => (b.onclick = async () => {
-    const f = fs.find((x) => x.id === b.dataset.au), at = flowAt(f.when), chat = openId; b.disabled = true;
-    try { await fuCmd({ op: 'flow', planId: uid(), funnelId: f.id, title: f.name, at }); toast(`Programado: ${f.name}, ${whenF(at)}`); } catch (e) { b.disabled = false; return toast('Falhou: ' + e.message); }
-    if (openId !== chat || !$('#sheet').classList.contains('on')) return loadFu();
-    fuOpen = true; draft = null; await loadFu(); drawFu(true); // mostra o que ficou programado: dali dá para mudar a data ou excluir
-  }));
+  const on = (f) => plans.find((x) => x.flow === f.id && ['on', 'sending', 'wait'].includes(x.st));
+  const row = (f) => { const p = on(f), at = flowAt(f.when), id = esc(f.id); return `<div class="row"><span class="fd" style="background:${esc(f.color)}"></span><button class="t" data-au="${id}"${p || !f.steps ? ' disabled' : ''}><b>${esc(f.name)}</b><div class="sub" style="white-space:normal">${p ? 'Já programado: ' + esc(whenF(p.at)) : !f.steps ? 'Vazio: monte na extensão, no PC' : at <= Date.now() ? 'A data já passou: escolha outra' : esc(whenF(at))}</div></button>${(p ? p.st === 'on' : f.steps) ? `<button class="tag" data-pk="${id}">${p ? 'Mudar' : 'Escolher'}</button>` : ''}</div>`; };
+  $('#box').innerHTML = `<h2>Disparos automáticos</h2><div class="sub" style="white-space:normal">Para ${esc(label({ name: openName, phone: openPhone }))}. Toque no nome para programar, ou em Escolher para definir dia e hora.</div><div class="card">${fs.map(row).join('') || '<div class="empty">Atualize a extensão no PC para usar os disparos automáticos</div>'}</div>`;
+  const of = (b) => fs.find((x) => x.id === (b.dataset.au || b.dataset.pk));
+  document.querySelectorAll('#box [data-au]').forEach((b) => (b.onclick = () => { const f = of(b), at = flowAt(f.when); if (at <= Date.now()) return pickAuto(f); b.disabled = true; sendAuto(f, at).then((ok) => { if (!ok) b.disabled = false; }); }));
+  document.querySelectorAll('#box [data-pk]').forEach((b) => (b.onclick = () => { const f = of(b), p = on(f); if (!p) return pickAuto(f); fuOpen = true; editFu(structuredClone(p)); }));
   $('#sheet').classList.add('on');
+}
+function pickAuto(f) { // dia e hora só para este lead
+  const at = flowAt(f.when), p = { at: at > Date.now() ? at : Date.now() + 3600000, stopOnReply: !!f.when.stop }, sw = !vOld(data.state.v, '2.17.0'); // extensão antiga ignora a chave
+  $('#box').innerHTML = `<div class="fbar"><button class="ib" id="fbk" aria-label="Voltar">${ic('back')}</button><h2>${esc(f.name)}</h2></div><div class="sub">Para ${esc(label({ name: openName, phone: openPhone }))}</div>
+${whenBox(p, sw)}
+<button class="btn pri wide foot" id="fok">Programar</button><button class="btn sec wide" id="fnow" style="margin-top:8px">Enviar agora</button>`;
+  wireWhen(p);
+  $('#fbk').onclick = openAuto;
+  $('#fok').onclick = async (e) => { const b = e.currentTarget; if (p.at <= Date.now()) return toast('Escolha um horário que ainda não passou'); b.disabled = true; if (!(await sendAuto(f, p.at, sw ? p.stopOnReply : undefined))) b.disabled = false; };
+  $('#fnow').onclick = () => { if (!confirm(`Enviar “${f.name}” agora para ${label({ name: openName, phone: openPhone })}?`)) return; closeSheet(); queue({ kind: 'funnel', fid: f.id, text: f.name }); };
+  $('#box').scrollTop = 0;
+}
+async function sendAuto(f, at, stop) {
+  const chat = openId;
+  try { await fuCmd({ op: 'flow', planId: uid(), funnelId: f.id, title: f.name, at, stop }); toast(`Programado: ${f.name}, ${whenF(at)}`); } catch (e) { toast('Falhou: ' + e.message); return false; }
+  if (openId !== chat || !$('#sheet').classList.contains('on')) { loadFu(); return true; }
+  fuOpen = true; draft = null; await loadFu(); drawFu(true); // mostra o que ficou programado: dali dá para mudar a data ou excluir
+  return true;
 }
 $('#au').onclick = openAuto;
 $('#fu').onclick = () => { fuOpen = true; draft = null; drawFu(true); $('#sheet').classList.add('on'); askName(openId); };

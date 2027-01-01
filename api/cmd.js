@@ -53,7 +53,7 @@ module.exports = async (req, res) => {
       const c = { id: crypto.randomBytes(8).toString('hex'), t: Date.now(), op: str(b.op, 4), chatId: str(b.chatId, 64), phone: str(b.phone, 20).replace(/\D/g, ''), name: str(b.name, 60) };
       if (c.op === 'save') c.plan = planOf(b.plan);
       if (c.op === 'del') c.planId = str(b.planId, 40);
-      if (c.op === 'flow' && okAt(Number(b.at)) && b.funnelId) Object.assign(c, { planId: str(b.planId, 40), funnelId: str(b.funnelId, 40), title: str(b.title, 40), at: Number(b.at) }); // as etapas e os arquivos já estão no PC
+      if (c.op === 'flow' && okAt(Number(b.at)) && b.funnelId) Object.assign(c, { planId: str(b.planId, 40), funnelId: str(b.funnelId, 40), title: str(b.title, 40), at: Number(b.at), stop: typeof b.stop === 'boolean' ? b.stop : undefined }); // as etapas e os arquivos já estão no PC
       if (c.op === 'var') c.v = str(b.v, 80).trim();
       if (!LEAD_RE.test(c.chatId) || !(c.plan || PLAN_ID.test(c.planId || '') || ['var', 'scan'].includes(c.op))) return res.status(400).json({ error: 'Follow-up inválido' });
       await redis([['HSET', 'zf:fq', c.id, JSON.stringify(c)]]);

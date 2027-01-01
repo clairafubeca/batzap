@@ -222,6 +222,18 @@ const wa = (type, body, id, chat = '1923490200@lid', t = now(), fromMe = false) 
   pc = true; await sleep(4500); const en = ZF.plans.db.find((p) => p.flow === 'FE'), dd = new Date(); dd.setDate(dd.getDate() + 2); dd.setHours(9, 0, 0, 0);
   ok(en && en.st === 'on' && en.at === +dd && en.steps.length === 2 && en.steps[0].wait === 'any' && !en.stopOnReply, 'extensão programou o fluxo inteiro, com a espera por resposta, para a data certa');
   $('#fu').click(); await sleep(300); ok(/Entrega · .*Programado/.test($('#box').textContent), 'painel mostra "Programado"');
+  // dia e hora só para este lead
+  w.confirm = () => true; $('#box [data-del]').click(); await sleep(900); ok(!ZF.plans.db.some((p) => p.flow === 'FE'), 'excluir pelo celular chega ao PC');
+  $('#sheet').click(); $('#au').click(); $('#box [data-pk="FE"]').click(); ok($('#fat').value.endsWith('T09:00') && !$('#box [data-pk="FU"]'), '"Escolher" abre com a data do fluxo');
+  $('#fat').value = '2020-01-01T10:00'; $('#fat').onchange({ target: $('#fat') }); $('#fok').click(); await sleep(50); ok(/ainda não passou/.test($('#toast').textContent), 'horário passado é recusado');
+  const ex = new Date(); ex.setDate(ex.getDate() + 5); ex.setHours(18, 37, 0, 0); $('#fat').value = new Date(ex - ex.getTimezoneOffset() * 60000).toISOString().slice(0, 16); $('#fat').onchange({ target: $('#fat') });
+  const swOn = !!$('#fst'); if (swOn) $('#fst').click(); $('#fok').click(); await sleep(1500); const e2 = ZF.plans.db.find((p) => p.flow === 'FE');
+  ok(e2 && e2.st === 'on' && e2.at === +ex && e2.stopOnReply === swOn, 'PC programou exatamente no dia e hora escolhidos (chave "cancelar": ' + swOn + ')');
+  $('#sheet').click(); $('#au').click(); $('#box [data-pk="FE"]').click(); ok($('#fat').value.endsWith('T18:37') && $('#box [data-t="0"]'), '"Mudar" abre o que já está programado'); $('#fbk').click(); $('#sheet').click();
+  const nr = started.length; $('#au').click(); ok($('#box [data-au="FE"]').disabled, 'programado: o toque único não repete'); ZF.plans.remove(e2.id); await sleep(900); $('#sheet').click(); await sleep(4000);
+  await (async () => { for (let i = 0; i < 20 && $('#fun').textContent; i++) { w.eval('loadFu()'); await sleep(300); } })();
+  $('#au').click(); $('#box [data-pk="FE"]').click(); $('#fnow').click(); await sleep(1500); ok(started.length === nr + 1 && /Entrega/.test(started[nr]), '"Enviar agora" dispara o fluxo pelo PC (' + started.slice(nr) + ')');
+  ZF.runner.jobs.forEach((j) => (j.state = 'done'));
   // painel abre a tela de um lead antigo sem nome: a extensão procura na conversa e devolve
   const call0 = ZF.bridge.call; ZF.bridge.call = async (c, ...r) => (c === 'leadMsgs' ? [{ t: 1, body: 'Ana Reis' }, { t: 9, body: 'Esposo Carlos Souza' }] : call0(c, ...r));
   await route('/api/cmd', { method: 'POST', headers: { 'x-zf-key': KEY }, body: JSON.stringify({ type: 'fu', op: 'scan', chatId: '5511900003333@c.us', phone: '5511900003333', name: 'Ana' }) });
