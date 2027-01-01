@@ -8,10 +8,11 @@ const str = (v, n) => String(v == null ? '' : v).slice(0, n);
 const CHAT_RE = /^[\w.+\-]{3,50}@(c\.us|lid|g\.us)$/;
 
 const PLAN_ID = /^[\w-]{6,40}$/;
+const okAt = (at) => at > Date.now() - 300000 && at < Date.now() + 366 * 86400000;
 /** Confere e limpa um follow-up vindo do painel. null = inválido. */
 function planOf(p) {
   const at = Number(p && p.at), steps = p && Array.isArray(p.steps) ? p.steps : [];
-  if (!p || !PLAN_ID.test(p.id) || !(at > Date.now() - 300000 && at < Date.now() + 365 * 86400000) || !steps.length || steps.length > 20) return null;
+  if (!p || !PLAN_ID.test(p.id) || !okAt(at) || !steps.length || steps.length > 20) return null;
   const out = [];
   for (const s of steps) {
     if (!s || !PLAN_ID.test(s.id) || !['text', 'image', 'video', 'audio'].includes(s.type)) return null;
@@ -52,6 +53,7 @@ module.exports = async (req, res) => {
       const c = { id: crypto.randomBytes(8).toString('hex'), t: Date.now(), op: str(b.op, 4), chatId: str(b.chatId, 64), phone: str(b.phone, 20).replace(/\D/g, ''), name: str(b.name, 60) };
       if (c.op === 'save') c.plan = planOf(b.plan);
       if (c.op === 'del') c.planId = str(b.planId, 40);
+      if (c.op === 'flow' && okAt(Number(b.at)) && b.funnelId) Object.assign(c, { planId: str(b.planId, 40), funnelId: str(b.funnelId, 40), title: str(b.title, 40), at: Number(b.at) }); // as etapas e os arquivos já estão no PC
       if (c.op === 'var') c.v = str(b.v, 80).trim();
       if (!LEAD_RE.test(c.chatId) || !(c.plan || PLAN_ID.test(c.planId || '') || ['var', 'scan'].includes(c.op))) return res.status(400).json({ error: 'Follow-up inválido' });
       await redis([['HSET', 'zf:fq', c.id, JSON.stringify(c)]]);

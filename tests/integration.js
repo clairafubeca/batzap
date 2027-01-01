@@ -48,7 +48,7 @@ const bgCtx = vm.createContext({ console, setTimeout, clearTimeout, Promise, URL
     alarms: { create() {}, onAlarm: { addListener: (f) => (alarmFn = f) } }, tabs: { query: async () => [{ id: 1 }], sendMessage: async (id, m) => { tabsMsgs++; isoListeners.forEach((l) => l(m)); }, create() {}, reload() {} } } });
 vm.runInContext(fs.readFileSync(EXT + '/src/background.js', 'utf8'), bgCtx);
 const store = { zf_remote: { url: BASE, key: KEY, enabled: true, idleMs: 80, activeMs: 80 },
-  zf_funnels: [{ id: 'F1', name: 'Boas-vindas', color: '#0b6fe0', steps: [{}, {}] }, { id: 'F2', name: 'Preços', color: '#16a34a', steps: [{}] }],
+  zf_funnels: [{ id: 'F1', name: 'Boas-vindas', color: '#0b6fe0', steps: [{}, {}] }, { id: 'F2', name: 'Preços', color: '#16a34a', steps: [{}] }, { id: 'FE', name: 'Entrega', color: '#30d158', steps: [{ id: 'e1', type: 'text', text: 'Chegou?', wait: 'any', nudges: [] }, { id: 'e2', type: 'text', text: 'Que bom' }], when: { d: 2, h: '09:00', stop: false } }, { id: 'FU', name: 'Upsell', color: '#ff9f0a', steps: [], when: { d: 1, h: '09:00', stop: false } }],
   zf_triggers: { enabled: true, delayMin: 0, delayMax: 0, cooldownMin: 720, maxPerDay: 100, ignoreGroups: true, oneShot: true, rules: [{ id: 'r1', any: true, funnelId: 'F1' }, { id: 'r2', keywords: 'preço', funnelId: 'F2' }] } };
 const chrome = { runtime: { getManifest: () => JSON.parse(fs.readFileSync(EXT + '/manifest.json')), onMessage: { addListener: (f) => isoListeners.push(f) },
     sendMessage: (m) => new Promise((res) => bgListener(m, {}, res)) },
@@ -213,6 +213,15 @@ const wa = (type, body, id, chat = '1923490200@lid', t = now(), fromMe = false) 
   ZF.runner.jobs.forEach((j) => (j.state = 'done')); pl().at = Date.now() - 1; await ZF.plans.tick(); ok(started.length === ns + 1 && /Follow-up programado/.test(started[ns]), 'na hora marcada, sai pelo executor de funis');
   ZF.runner.finish(); await sleep(4000); ok(/Enviado/.test($('#box').textContent) && $('#fun').textContent === '', 'painel mostra "Enviado"');
   ok(!(data => (data || []).some((v) => /"k":"fu"/.test(v)))(db.get('zf:events')), 'não polui a aba Atividade');
+  console.log('\n6h) Disparo automático (Entrega) com um toque no painel');
+  $('#sheet').click(); $('#fz').click(); ok(!/Entrega/.test($('#box').textContent), 'fluxo com data não aparece em "Disparar funil"'); $('#sheet').click();
+  pc = false; $('#au').click(); ok(/Entrega/.test($('#box').textContent) && $('#box [data-au="FU"]').disabled, 'lista Entrega; Upsell vazio não pode ser programado');
+  $('#box [data-au="FE"]').click(); await sleep(400);
+  ok(/Entrega · /.test($('#box').textContent) && /Esperando o PC receber/.test($('#box').textContent), 'PC desligado: fica esperando, com o nome do fluxo');
+  $('#sheet').click(); $('#au').click(); ok($('#box [data-au="FE"]').disabled, 'já programado: não deixa repetir'); $('#sheet').click();
+  pc = true; await sleep(4500); const en = ZF.plans.db.find((p) => p.flow === 'FE'), dd = new Date(); dd.setDate(dd.getDate() + 2); dd.setHours(9, 0, 0, 0);
+  ok(en && en.st === 'on' && en.at === +dd && en.steps.length === 2 && en.steps[0].wait === 'any' && !en.stopOnReply, 'extensão programou o fluxo inteiro, com a espera por resposta, para a data certa');
+  $('#fu').click(); await sleep(300); ok(/Entrega · .*Programado/.test($('#box').textContent), 'painel mostra "Programado"');
   // painel abre a tela de um lead antigo sem nome: a extensão procura na conversa e devolve
   const call0 = ZF.bridge.call; ZF.bridge.call = async (c, ...r) => (c === 'leadMsgs' ? [{ t: 1, body: 'Ana Reis' }, { t: 9, body: 'Esposo Carlos Souza' }] : call0(c, ...r));
   await route('/api/cmd', { method: 'POST', headers: { 'x-zf-key': KEY }, body: JSON.stringify({ type: 'fu', op: 'scan', chatId: '5511900003333@c.us', phone: '5511900003333', name: 'Ana' }) });
@@ -226,7 +235,7 @@ const wa = (type, body, id, chat = '1923490200@lid', t = now(), fromMe = false) 
   await fu({ op: 'save', plan: { id: 'volta01', at: Date.now() + 1e6, steps: [{ id: 'passo01', type: 'image', up: { id: 'ab'.repeat(16), n: 1, name: 'x', mime: 'image/png' } }] } }); await sleep(5); await fu({ op: 'del', planId: 'volta01' });
   await sleep(700); const held = Object.keys(db.get('zf:fq')).length; flaky = false; await sleep(1200);
   ok(held === 2 && !Object.keys(db.get('zf:fq')).length && !ZF.plans.db.some((p) => p.id === 'volta01'), 'follow-up excluído não volta depois de uma queda de rede (fila: ' + held + ' → 0)');
-  const bad = await Promise.all([{ op: 'save', plan: { id: 'abcdef', at: Date.now(), steps: [] } }, { op: 'save', plan: { id: 'abcdef', at: Date.now() + 1e4, steps: [{ id: 'abcdef', type: 'text', text: ' ' }] } }, { op: 'x' }].map((b) => route('/api/cmd', { method: 'POST', headers: { 'x-zf-key': KEY }, body: JSON.stringify({ type: 'fu', chatId: '5511@c.us', ...b }) })));
+  const bad = await Promise.all([{ op: 'save', plan: { id: 'abcdef', at: Date.now(), steps: [] } }, { op: 'save', plan: { id: 'abcdef', at: Date.now() + 1e4, steps: [{ id: 'abcdef', type: 'text', text: ' ' }] } }, { op: 'x' }, { op: 'flow', planId: 'abcdef', funnelId: 'FE', at: 1 }, { op: 'flow', planId: 'abcdef', at: Date.now() + 1e4 }].map((b) => route('/api/cmd', { method: 'POST', headers: { 'x-zf-key': KEY }, body: JSON.stringify({ type: 'fu', chatId: '5511@c.us', ...b }) })));
   ok(bad.every((b) => b.status === 400) && (await route('/api/fu?chat=5511@c.us')).status === 401, 'pedido inválido ou sem chave é recusado');
   console.log('\n7) Despertador (aba escondida)');
   const before = tabsMsgs; await alarmFn({ name: 'zf-tick' }); ok(tabsMsgs === before + 1, 'alarme cutuca a aba do WhatsApp Web');
